@@ -1,0 +1,55 @@
+/* @tokens — the “Kit” skin (id kit): the values of the Shtukbase lens kit variables for the light and dark theme.
+ * @skin kit | Kit
+ * The colors are Shtukbase tokens (a note-taking palette): the light theme from --ds-* of the old app, the dark one from the engine theme.
+ * This is the default skin: the blocks stand on :root, other skins override them on :root[data-skin="<id>"].
+ * Included before kit.css: <link rel="stylesheet" href="skins/kit.css"> <link rel="stylesheet" href="kit.css">.
+ */
+:root {
+  --bg: #ffffff; --bg2: #f9f8f7; --bg3: #f0efed; --panel: #ffffff; --lx-card: #ffffff;
+  --ink: #2c2c2b; --lx-muted: #7d7a75; --faint: #a19e99;
+  --line: #e6e5e3; --line2: #d4d3cf; --wash: rgba(33,27,23,.05); --wash2: rgba(33,27,23,.09);
+  --tray: #f7f7f5; --lx-accent: #2783de; --accent-soft: #e9f3fc; --canvas: #ffffff; --canvas-dot: #dcdbd8; --canvas-grid: #f0efed;
+  --shadow: 0 0 0 1px rgba(15,15,15,.06), 0 1px 2px rgba(15,15,15,.06), 0 3px 10px rgba(15,15,15,.06);
+  --shadow-lift: 0 0 0 1px rgba(15,15,15,.06), 0 3px 6px rgba(15,15,15,.08), 0 9px 24px rgba(15,15,15,.12);
+  --shadow-peek: 0 0 0 1px rgba(15,15,15,.08), -6px 0 24px rgba(15,15,15,.12);
+  /* the dot, background and text of a chip, the area fill: like the options and columns of Shtukbase boards */
+  --c-default: #8e8b87; --cb-default: rgba(42,28,0,.07);    --cf-default: #494846; --ct-default: #f9f8f8;
+  --c-gray: #8e8b87;    --cb-gray: rgba(28,19,1,.11);       --cf-gray: #494846;    --ct-gray: #f2f2f1;
+  --c-brown: #9f6b53;   --cb-brown: rgba(127,51,0,.157);    --cf-brown: #584437;   --ct-brown: #f7f1ee;
+  --c-orange: #d9730d;  --cb-orange: rgba(196,88,0,.204);   --cf-orange: #6a4222;  --ct-orange: #fdf0e7;
+  --c-yellow: #cb912f;  --cb-yellow: rgba(209,156,0,.282);  --cf-yellow: #655121;  --ct-yellow: #fef6e6;
+  --c-green: #448361;   --cb-green: rgba(0,96,38,.157);     --cf-green: #2a533c;   --ct-green: #eff7ef;
+  --c-blue: #337ea9;    --cb-blue: rgba(0,118,217,.204);    --cf-blue: #264a72;    --ct-blue: #ebf3f8;
+  --c-purple: #9065b0;  --cb-purple: rgba(92,0,163,.14);    --cf-purple: #553b69;  --ct-purple: #f5f0f7;
+  --c-pink: #c14c8a;    --cb-pink: rgba(183,0,78,.153);     --cf-pink: #68354e;    --ct-pink: #fbf1f5;
+  --c-red: #d44c47;     --cb-red: rgba(206,24,0,.165);      --cf-red: #6d3531;     --ct-red: #fff2f0;
+  --c-teal: #2b8a85;    --cb-teal: rgba(0,128,120,.15);     --cf-teal: #22524f;    --ct-teal: #ecf6f5;
+  --lx-radius: 8px; --radius-lg: 12px; --block-max: 720px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --selection: rgba(35,131,226,.28);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #191919; --bg2: #202020; --bg3: #2c2c2c; --panel: #202020; --lx-card: #252525;
+  --ink: #d4d4d4; --lx-muted: #7f7f7f; --faint: #666666;
+  --line: #2f2f2f; --line2: #3d3d3d; --wash: rgba(255,255,255,.06); --wash2: rgba(255,255,255,.11);
+  --tray: #141414; --lx-accent: #529cca; --accent-soft: rgba(82,156,202,.16); --canvas: #191919; --canvas-dot: #333333; --canvas-grid: #232323;
+  --shadow: 0 0 0 1px rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.3), 0 3px 10px rgba(0,0,0,.25);
+  --shadow-lift: 0 0 0 1px rgba(255,255,255,.09), 0 3px 6px rgba(0,0,0,.3), 0 9px 24px rgba(0,0,0,.4);
+  --shadow-peek: 0 0 0 1px rgba(255,255,255,.09), -6px 0 24px rgba(0,0,0,.5);
+  --card-hover: #2c2c2c;
+  --c-default: #d4d4d4; --cb-default: #373737; --cf-default: #d4d4d4;
+  --c-gray: #9b9b9b;    --cb-gray: #373737;    --cf-gray: #9b9b9b;
+  --c-brown: #ba856f;   --cb-brown: #434040;   --cf-brown: #ba856f;
+  --c-orange: #c77d48;  --cb-orange: #594a3a;  --cf-orange: #c77d48;
+  --c-yellow: #ca9849;  --cb-yellow: #59563b;  --cf-yellow: #ca9849;
+  --c-green: #529e72;   --cb-green: #354c4b;   --cf-green: #529e72;
+  --c-blue: #5e87c9;    --cb-blue: #364954;    --cf-blue: #5e87c9;
+  --c-purple: #9d68d3;  --cb-purple: #443f57;  --cf-purple: #9d68d3;
+  --c-pink: #d15796;    --cb-pink: #533b4c;    --cf-pink: #d15796;
+  --c-red: #df5452;     --cb-red: #594141;     --cf-red: #df5452;
+  --c-teal: #4dab9a;    --cb-teal: #2e4744;    --cf-teal: #4dab9a;
+  --ct-default: #202020; --ct-gray: #212121; --ct-brown: #242120; --ct-orange: #261f1a; --ct-yellow: #24221a;
+  --ct-green: #1b2321; --ct-blue: #1b2226; --ct-purple: #221f27; --ct-pink: #261d23; --ct-red: #271d1d; --ct-teal: #1a2423;
+  color-scheme: dark;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "shtukbase-space",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "js-yaml": "4.3.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SPACE_TOKEN": {
+        "description": "Generate a random token with `openssl rand -hex 32`."
+      }
+    }
+  }
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru" data-skin="desktop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Доска</title>
+  <link rel="stylesheet" href="/_kit/components.css">
+  <link rel="stylesheet" href="/_kit/style.css">
+  <link rel="stylesheet" href="lens.css">
+  <script src="/_pkg/layout-basic/lens.js"></script>
+  <script src="views.js"></script>
+</head>
+<body class="board-page">
+  <p class="lens-error" role="alert" hidden>Не удалось загрузить записи.</p>
+  <main class="lx-board records-board" aria-label="Записи"></main>
+  <script>
+    const board = document.querySelector("main");
+    const error = document.querySelector(".lens-error");
+    const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeZone: "UTC" });
+    const hues = new Set("default gray brown orange yellow green blue purple pink red teal".split(" "));
+    let revision = 0;
+    let ready = false;
+    const view = collectionViews.mount(document.body, { lensId: "board", onSearch: filterCards });
+    function filterCards(query) {
+      for (const card of board.querySelectorAll(".lx-card")) card.hidden = !!query && !card.dataset.text.includes(query);
+    }
+
+    const read = (path) => shtuk.call("records.read", { path: path.endsWith(".md") ? path : path + ".md" });
+    const isChoice = ({ kind }) => kind === "select" || kind === "phase";
+    const isFilled = (value) => value != null && value !== "" && (!Array.isArray(value) || value.length > 0);
+    async function optionsFor(property) {
+      if (property.options || property.kind !== "phase" || !property.contour) return property.options ?? [];
+      const contour = await read(property.contour).catch(() => null);
+      return Promise.all((contour?.meta.phases ?? []).map(async (path) => {
+        const name = path.split("/").at(-1).replace(/\.md$/, "");
+        const phase = await read(path).catch(() => null);
+        return { name, label: phase?.meta.title, color: phase?.meta.color };
+      }));
+    }
+
+    function chip(text, color) {
+      const span = document.createElement("span");
+      span.className = "lx-chip dot hue-" + (hues.has(color) ? color : "default");
+      span.textContent = text;
+      return span;
+    }
+
+    function valueNode(value, property, options) {
+      if (isChoice(property)) {
+        const option = options.find(({ name }) => name === value);
+        return chip(option?.label ?? value, option?.color);
+      }
+      if (property.kind === "date") {
+        const date = new Date(value);
+        if (Number.isFinite(date.getTime())) return dateFormat.format(date);
+      }
+      return String(value);
+    }
+
+    function card(item, fields) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "lx-card";
+      button.dataset.path = item.path;
+      button.dataset.text = [item.title, ...Object.values(item.meta).filter((v) => typeof v !== "object")].join(" ").toLowerCase();
+      button.onclick = () => shtuk.open(item.path);
+      const title = document.createElement("span");
+      title.className = "ttl";
+      title.textContent = item.title;
+      button.append(title);
+      const details = document.createElement("span");
+      details.className = "card-values";
+      const filled = fields.filter(([key]) => isFilled(item.meta[key])).slice(0, 3);
+      for (const [key, property, options] of filled) {
+        const label = document.createElement("span");
+        label.textContent = property.label ?? key;
+        const value = document.createElement("span");
+        value.append(valueNode(item.meta[key], property, options));
+        details.append(label, value);
+      }
+      if (filled.length) button.append(details);
+      return button;
+    }
+
+    async function draw() {
+      const current = ++revision;
+      try {
+        const { collection, items } = await shtuk.call("records.list", { collection: shtuk.path });
+        const fields = await Promise.all(Object.entries(collection.properties ?? {}).map(
+          async ([key, property]) => [key, property, await optionsFor(property)],
+        ));
+        if (current !== revision) return;
+        view.update(null, collection, items.length);
+        const [group, , options = []] = fields.find(([, property]) => isChoice(property)) ?? [];
+        const details = fields.filter(([key]) => key !== group && key !== "title");
+        const columns = new Map(options.map(({ name, label, color }) => [name, {
+          value: name, label: label ?? name, color, items: [],
+        }]));
+        const unset = [];
+        for (const item of items) {
+          const value = group === undefined ? undefined : item.meta[group];
+          if (!isFilled(value)) {
+            unset.push(item);
+            continue;
+          }
+          if (!columns.has(value)) columns.set(value, { value, label: String(value), items: [] });
+          columns.get(value).items.push(item);
+        }
+        if (unset.length) columns.set(null, { label: "Без значения", items: unset });
+
+        const next = document.createDocumentFragment();
+        const focusedPath = document.activeElement.dataset.path;
+        let focusedCard;
+        for (const { value, label, color, items } of columns.values()) {
+          const column = document.createElement("section");
+          column.className = "lx-col";
+          const head = document.createElement("h2");
+          head.className = "ch";
+          const count = document.createElement("span");
+          count.className = "n";
+          count.textContent = items.length;
+          head.append(chip(label, color), count);
+          column.append(head);
+          for (const item of items) {
+            const button = card(item, details);
+            if (item.path === focusedPath) focusedCard = button;
+            column.append(button);
+          }
+          const add = collectionViews.newButton("Новая");
+          add.onclick = () => collectionViews.createRecord(shtuk.path, group && value != null ? { [group]: value } : {})
+            .catch(() => { error.hidden = false; });
+          column.append(add);
+          next.append(column);
+        }
+        const left = board.scrollLeft;
+        board.replaceChildren(next);
+        board.setAttribute("aria-label", collection.title);
+        board.scrollLeft = left;
+        filterCards(view.query);
+        focusedCard?.focus({ preventScroll: true });
+        error.hidden = true;
+      } catch {
+        if (current === revision) error.hidden = false;
+      } finally {
+        if (current === revision && !ready) {
+          ready = true;
+          shtuk.ready();
+        }
+      }
+    }
+
+    shtuk.on("changed", draw);
+    draw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru" data-skin="calm">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Галерея</title>
+  <link rel="stylesheet" href="/_kit/components.css">
+  <link rel="stylesheet" href="/_kit/style.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="/_pkg/layout-basic/lens.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <main class="lx-gallery-wrap">
+    <h1>Галерея</h1>
+    <p class="lx-empty" role="status" id="status"></p>
+    <section class="lx-gallery" aria-label="Пакеты и шаблоны проектов"></section>
+  </main>
+  <template id="card">
+    <article class="lx-card full">
+      <div class="hd"><span class="package-icon" aria-hidden="true"></span><h2 class="ttl"></h2></div>
+      <p class="sub"></p>
+      <div class="chips">
+        <span class="lx-chip kind"></span>
+        <span class="lx-chip installed" hidden>Установлен</span>
+      </div>
+      <label class="project-path" hidden>Папка проекта
+        <input type="text" placeholder="/clients/acme/" spellcheck="false" autocomplete="off">
+      </label>
+      <div class="kx-row controls">
+        <button class="lx-btn on" type="button"></button>
+        <button class="lx-btn cancel" type="button" hidden>Отмена</button>
+      </div>
+      <p class="lx-empty feedback" role="status"></p>
+    </article>
+  </template>
+</body>
+</html>

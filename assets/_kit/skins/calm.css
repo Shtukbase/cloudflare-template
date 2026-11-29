@@ -1,0 +1,59 @@
+/* @tokens — the skin "Calm" (id calm): the look of the package map in the explore kit (design/explore-kit/demo.html).
+ * @skin calm | Calm
+ * White and warm grey surfaces, thin grey lines, a soft ring shadow. Colour is an accent, never a fill: the dots of
+ * options, icons and a thin line on a card keep their hue; chips are grey with an outline, areas and board columns
+ * have no tint. Turned on by data-skin="calm" on <html>; included after skins/kit.css.
+ */
+:root[data-skin="calm"] {
+  /* dots: the only colour of a chip in Calm, muted */
+  --c-default: #9b9a97; --c-gray: #9b9a97; --c-brown: #a27763; --c-orange: #d9822b; --c-yellow: #cb9b2f; --c-green: #4d9a6b; --c-blue: #3d84b8; --c-purple: #9065b0; --c-pink: #c14c8a; --c-red: #d1554f; --c-teal: #3a9a94;
+  --bg: #ffffff; --bg2: #fcfcfb; --bg3: #f1f1ef; --panel: #ffffff; --lx-card: #ffffff;
+  --ink: #191919; --lx-muted: #6b6a66; --faint: #a3a29d;
+  --line: #e6e5e3; --line2: #d9d8d4; --wash: rgba(25,25,25,.04); --wash2: rgba(25,25,25,.08);
+  --tray: #fcfcfb; --lx-accent: #191919; --accent-soft: #f1f1ef; --canvas: #ffffff; --canvas-dot: #d9d8d4; --canvas-grid: #f1f0ed;
+  --shadow: 0 0 0 1px rgba(25,25,25,.10), 0 0 3px rgba(25,25,25,.05), 0 0 10px rgba(25,25,25,.06);
+  --shadow-lift: 0 0 0 1px rgba(25,25,25,.12), 0 2px 6px rgba(25,25,25,.06), 0 12px 32px -10px rgba(0,0,0,.2);
+  --shadow-peek: 0 0 0 1px rgba(25,25,25,.10), -6px 0 24px rgba(25,25,25,.10);
+  /* chips: grey, the hue stays only in the dot (--c-*); tints of areas and columns (--ct-*) are the paper colour */
+  --cb-default: #f1f1ef; --cf-default: #6b6a66; --ct-default: #fcfcfb;
+  --cb-gray: #f1f1ef;    --cf-gray: #6b6a66;    --ct-gray: #fcfcfb;
+  --cb-brown: #f1f1ef;   --cf-brown: #6b6a66;   --ct-brown: #fcfcfb;
+  --cb-orange: #f1f1ef;  --cf-orange: #6b6a66;  --ct-orange: #fcfcfb;
+  --cb-yellow: #f1f1ef;  --cf-yellow: #6b6a66;  --ct-yellow: #fcfcfb;
+  --cb-green: #f1f1ef;   --cf-green: #6b6a66;   --ct-green: #fcfcfb;
+  --cb-blue: #f1f1ef;    --cf-blue: #6b6a66;    --ct-blue: #fcfcfb;
+  --cb-purple: #f1f1ef;  --cf-purple: #6b6a66;  --ct-purple: #fcfcfb;
+  --cb-pink: #f1f1ef;    --cf-pink: #6b6a66;    --ct-pink: #fcfcfb;
+  --cb-red: #f1f1ef;     --cf-red: #6b6a66;     --ct-red: #fcfcfb;
+  --cb-teal: #f1f1ef;    --cf-teal: #6b6a66;    --ct-teal: #fcfcfb;
+  --lx-radius: 6px; --radius-lg: 10px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --selection: rgba(25,25,25,.12);
+  color-scheme: light;
+}
+:root[data-skin="calm"][data-theme="dark"] {
+  --c-default: #7f7e7a; --c-gray: #7f7e7a; --c-brown: #a5806b; --c-orange: #d9893a; --c-yellow: #c9a03f; --c-green: #5aa77a; --c-blue: #4f93c6; --c-purple: #a07cc0; --c-pink: #c9649a; --c-red: #d86a64; --c-teal: #4aa6a0;
+  --bg: #141413; --bg2: #191917; --bg3: #2a2a27; --panel: #1d1d1b; --lx-card: #1d1d1b;
+  --ink: #ecebe8; --lx-muted: #a3a29d; --faint: #6b6a66;
+  --line: #33332f; --line2: #3d3d39; --wash: rgba(255,255,255,.05); --wash2: rgba(255,255,255,.09);
+  --tray: #191917; --lx-accent: #ecebe8; --accent-soft: #2a2a27; --canvas: #141413; --canvas-dot: #2c2c29; --canvas-grid: #1f1f1d;
+  --shadow: 0 0 0 1px rgba(255,255,255,.07), 0 1px 3px rgba(0,0,0,.3);
+  --shadow-lift: 0 0 0 1px rgba(255,255,255,.09), 0 12px 32px -10px rgba(0,0,0,.6);
+  --shadow-peek: 0 0 0 1px rgba(255,255,255,.09), -6px 0 24px rgba(0,0,0,.5);
+  --cb-default: #2a2a27; --cf-default: #a3a29d; --ct-default: #191917;
+  --cb-gray: #2a2a27;    --cf-gray: #a3a29d;    --ct-gray: #191917;
+  --cb-brown: #2a2a27;   --cf-brown: #a3a29d;   --ct-brown: #191917;
+  --cb-orange: #2a2a27;  --cf-orange: #a3a29d;  --ct-orange: #191917;
+  --cb-yellow: #2a2a27;  --cf-yellow: #a3a29d;  --ct-yellow: #191917;
+  --cb-green: #2a2a27;   --cf-green: #a3a29d;   --ct-green: #191917;
+  --cb-blue: #2a2a27;    --cf-blue: #a3a29d;    --ct-blue: #191917;
+  --cb-purple: #2a2a27;  --cf-purple: #a3a29d;  --ct-purple: #191917;
+  --cb-pink: #2a2a27;    --cf-pink: #a3a29d;    --ct-pink: #191917;
+  --cb-red: #2a2a27;     --cf-red: #a3a29d;     --ct-red: #191917;
+  --cb-teal: #2a2a27;    --cf-teal: #a3a29d;    --ct-teal: #191917;
+  --selection: rgba(255,255,255,.16);
+  color-scheme: dark;
+}
+/* the chips of the package map: an outline, no fill */
+:root[data-skin="calm"] .lx-chip { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }

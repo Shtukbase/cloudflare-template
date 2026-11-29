@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru" data-skin="desktop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Таблица</title>
+  <link rel="stylesheet" href="/_kit/components.css">
+  <link rel="stylesheet" href="/_kit/style.css">
+  <link rel="stylesheet" href="lens.css">
+  <script src="/_pkg/layout-basic/lens.js"></script>
+  <script src="views.js"></script>
+</head>
+<body>
+  <main class="table-scroll">
+    <p class="lens-error" role="alert" hidden>Не удалось загрузить записи.</p>
+    <table class="records-table" aria-label="Записи" hidden>
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td></td></tr></tfoot>
+    </table>
+  </main>
+  <script>
+    const scroll = document.querySelector("main");
+    const table = document.querySelector("table");
+    const header = table.tHead.rows[0];
+    const rows = table.tBodies[0];
+    const error = document.querySelector(".lens-error");
+    const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeZone: "UTC" });
+    const hues = new Set("default gray brown orange yellow green blue purple pink red teal".split(" "));
+    let revision = 0;
+    let ready = false;
+    const view = collectionViews.mount(scroll, { lensId: "table", onSearch: filterRows });
+    const addRow = collectionViews.newButton("Новая");
+    addRow.onclick = () => collectionViews.createRecord(shtuk.path).catch(() => { error.hidden = false; });
+    table.tFoot.rows[0].cells[0].append(addRow);
+    function filterRows(query) {
+      for (const row of rows.rows) row.hidden = !!query && !row.dataset.text.includes(query);
+    }
+
+    const read = (path) => shtuk.call("records.read", { path: path.endsWith(".md") ? path : path + ".md" });
+    async function optionsFor(property) {
+      if (property.options || property.kind !== "phase" || !property.contour) return property.options ?? [];
+      const contour = await read(property.contour).catch(() => null);
+      return Promise.all((contour?.meta.phases ?? []).map(async (path) => {
+        const name = path.split("/").at(-1).replace(/\.md$/, "");
+        const phase = await read(path).catch(() => null);
+        return { name, label: phase?.meta.title, color: phase?.meta.color };
+      }));
+    }
+
+    function valueNode(value, property, options) {
+      if (value == null || value === "") return "";
+      if (property.kind === "select" || property.kind === "phase") {
+        const option = options.find(({ name }) => name === value);
+        const hue = hues.has(option?.color) ? option.color : "default";
+        const chip = document.createElement("span");
+        chip.className = "lx-chip dot hue-" + hue;
+        chip.textContent = option?.label ?? value;
+        return chip;
+      }
+      if (property.kind === "date") {
+        const date = new Date(value);
+        if (Number.isFinite(date.getTime())) return dateFormat.format(date);
+      }
+      return String(value);
+    }
+
+    async function draw() {
+      const current = ++revision;
+      try {
+        const { collection, items } = await shtuk.call("records.list", { collection: shtuk.path });
+        const fields = await Promise.all(Object.entries(collection.properties ?? {}).map(
+          async ([key, property]) => [key, property, await optionsFor(property)],
+        ));
+        if (current !== revision) return;
+        view.update(null, collection, items.length);
+        const headings = [["Название", "title"], ...fields.map(([key, property]) => [property.label ?? key, property.kind])];
+        const sig = headings.map(([label, kind]) => kind + ":" + label).join("|");
+        if (header.dataset.sig !== sig) {
+          header.dataset.sig = sig;
+          header.replaceChildren(...headings.map(([label, kind]) => {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            cell.innerHTML = '<span class="kind">' + collectionViews.kindSvg(kind) + "</span><span></span>";
+            cell.lastChild.textContent = label;
+            return cell;
+          }));
+          table.tFoot.rows[0].cells[0].colSpan = headings.length;
+        }
+
+        const next = document.createDocumentFragment();
+        const focusedPath = document.activeElement.dataset.path;
+        let focusedTitle;
+        for (const item of items) {
+          const row = document.createElement("tr");
+          const title = document.createElement("button");
+          title.type = "button";
+          title.className = "record-title";
+          title.dataset.path = item.path;
+          title.textContent = item.title;
+          title.onclick = () => shtuk.open(item.path);
+          if (item.path === focusedPath) focusedTitle = title;
+          row.insertCell().append(title);
+          row.dataset.text = [item.title, ...fields.map(([key]) => item.meta[key] ?? "")].join(" ").toLowerCase();
+          for (const [key, property, options] of fields) {
+            row.insertCell().append(valueNode(item.meta[key], property, options));
+          }
+          next.append(row);
+        }
+        const { scrollTop, scrollLeft } = scroll;
+        rows.replaceChildren(next);
+        filterRows(view.query);
+        table.setAttribute("aria-label", collection.title);
+        table.hidden = false;
+        error.hidden = true;
+        scroll.scrollTo(scrollLeft, scrollTop);
+        focusedTitle?.focus({ preventScroll: true });
+      } catch {
+        if (current === revision) error.hidden = false;
+      } finally {
+        if (current === revision && !ready) {
+          ready = true;
+          shtuk.ready();
+        }
+      }
+    }
+
+    shtuk.on("changed", draw);
+    draw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+const gallery = document.querySelector(".lx-gallery");
+const template = document.querySelector("#card").content;
+const status = document.querySelector("#status");
+const marks = new Map();
+
+function card(pkg) {
+  const node = template.cloneNode(true);
+  const title = node.querySelector(".ttl");
+  const description = node.querySelector(".sub");
+  const icon = node.querySelector(".package-icon");
+  const installed = node.querySelector(".installed");
+  const field = node.querySelector(".project-path");
+  const input = field.querySelector("input");
+  const button = node.querySelector("button");
+  const cancel = node.querySelector(".cancel");
+  const feedback = node.querySelector(".feedback");
+  const blueprint = pkg.kind === "blueprint";
+  title.textContent = pkg.title;
+  description.textContent = pkg.description;
+  description.hidden = !pkg.description;
+  icon.style.maskImage = `url("${pkg.icon || "../icon.svg"}")`;
+  node.querySelector(".kind").textContent = blueprint ? "Шаблон проекта" : "Пакет";
+  button.textContent = blueprint ? "Создать проект" : "Установить";
+  function mark(isInstalled) {
+    installed.hidden = !isInstalled;
+    button.hidden = isInstalled && !blueprint;
+  }
+  mark(pkg.installed);
+  marks.set(pkg.id, mark);
+  input.value = `/${pkg.id.replace(/^blueprint-/, "")}/`;
+  input.onkeydown = (event) => {
+    if (event.key === "Enter") button.click();
+  };
+  cancel.onclick = () => {
+    field.hidden = cancel.hidden = true;
+    feedback.textContent = "";
+    button.focus();
+  };
+
+  button.onclick = async () => {
+    if (blueprint && field.hidden) {
+      field.hidden = cancel.hidden = false;
+      input.focus();
+      input.select();
+      return;
+    }
+    button.disabled = cancel.disabled = input.disabled = true;
+    feedback.textContent = blueprint ? "Создаём проект…" : "Устанавливаем пакет…";
+    try {
+      const result = blueprint
+        ? await shtuk.call("project.create", { blueprint: pkg.id, at: input.value.trim(), defaults: true })
+        : await shtuk.call("packages.install", { id: pkg.id });
+      field.hidden = cancel.hidden = true;
+      if (!blueprint) mark(true);
+      for (const id of result.installed) marks.get(id)?.(true);
+      feedback.textContent = blueprint ? "Проект создан." : "";
+      if (result.path) shtuk.open(result.path);
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      button.disabled = cancel.disabled = input.disabled = false;
+    }
+  };
+  return node;
+}
+
+async function draw() {
+  try {
+    const packages = await shtuk.call("gallery.list");
+    if (!marks.size) gallery.replaceChildren(...packages.map(card));
+    else for (const pkg of packages) marks.get(pkg.id)?.(pkg.installed);
+    status.textContent = packages.length ? "" : "В галерее пока нет пакетов.";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    shtuk.ready();
+  }
+}
+
+shtuk.on("changed", draw);
+draw();

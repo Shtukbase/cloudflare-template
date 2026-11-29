@@ -1,0 +1,110 @@
+# The packages of this project. Written by the shtuk tool; readable by eye.
+lockVersion: 1
+project: space
+name: Shtukbase
+packages:
+  blueprint-leads:
+    kind: package
+    version: 0.1.0
+    sha256: "55fc0e2a3b7eca8fde2f2b76bfb6840652b9d30f94b2142cbb64ccd5f69097d4"
+    installed: 2026-11-29
+    pages:
+      agents-guide.md: {base: "753809800294ce20666c8a6af236bb02a43c1c8a3df14022bc4dc90b1974b9ac", state: clean}
+      index.md: {base: "188fb4292cc65bdc5151ce3a55a1d3c2fa9c9af8cdb24f040fd4e8596e3b4d1f", state: clean}
+      leads.md: {base: "df34d53a69327406182389fb3b97a94c1c98734d9b2ff18dc1fb3a54cc7ad614", state: clean}
+      leads/andrey-fedorov.md: {base: "a92f53ad026d53b06c5ac176b21f60c657f1a1c4bd89c0bfc8cb84b9c101da6d", state: clean}
+      leads/anna-morozova.md: {base: "857634bd465754ac19a3f19bed37cb082c052560c8ade030cb7ad3c4d6ac1512", state: clean}
+      leads/dmitry-sokolov.md: {base: "6431931c910cbb5acaaef36738e225a46c5099def1d7df8dd350c5d6e001046d", state: clean}
+      leads/elena-nikitina.md: {base: "5d11c69e7acf5f070fed7e6a8c87561f975f6e2a205b8323d5202f1374d32eaa", state: clean}
+      leads/irina-vasilieva.md: {base: "c95d4113e9ad28d9b754aef2f5c31f4ea7bf7a98eac45448a9cda34d9387c12d", state: clean}
+      leads/maksim-zhukov.md: {base: "7b962db6ea2df2314eb6f9ac723f3afd3d7d3272cea479e0483b83ac2e6e9f09", state: clean}
+      leads/maria-volkova.md: {base: "ee19b084984cfc7ad16f6b7bb279f0b3f66fdf29714210c496f043f097aee3da", state: clean}
+      leads/olga-petrova.md: {base: "06e1760883c6120f7bb1cd9441f998269e2e4b68c7235b55b58db768328d781b", state: clean}
+      leads/pavel-kuznetsov.md: {base: "5121954af727287e76b302e49ff5669920cc5274a3ee780eab93caf77fc4849c", state: clean}
+      leads/sergey-orlov.md: {base: "02d5586d63d3749b7f1e151f196642af271a626849bf3690749ce9a45c6322c0", state: clean}
+      norms/rules/lead-required.md: {base: "aef4df0b3d3aeae57282d32d0eec0dc7577f072a918ebec0ee2663ae8850eac2", state: clean}
+      norms/rules/won-amount.md: {base: "f9a69c084757caaba4033207eef2ba097e43c8e8efa6b5c0e59ff4742ebf0775", state: clean}
+  chat:
+    kind: package
+    version: 0.1.0
+    sha256: "a5255bf78b0068becd2faebf5383470a5c305f96cd2c190093ef9b69aa8113fc"
+    requires: {llm-provider: ^0.1.0, layout-basic: ^0.1.0}
+    installed: 2026-11-29
+    pages: {}
+  collections:
+    kind: package
+    version: 0.2.1
+    sha256: "2499dab8171543a5a2b7e1ea8ead953d7f5fa97bfd70cc404ca6efbe3ec7f0b5"
+    installed: 2026-11-29
+    pages:
+      base/collections.md: {base: "fa94bee2d39cd2bc508912952d1c8ac1c646a96c13d8493211207f2ffaeab79c", state: clean}
+      base/fields.md: {base: "e1a3e653943d0b46915a952a9a6c54540f7d349ff4ebeac6909c682d44c3c89a", state: clean}
+      norms/rules/collections/SCH-R01.md: {base: "4572ac07775f723201dcfbc4904f6c8431c0dd8a4ebe708b0827f0f1641177d5", state: clean}
+      norms/rules/collections/SCH-R02.md: {base: "02e4442b8b1a38c9b21f6b963881e92674df10c052bea4fc7d33e53bcf4f9103", state: clean}
+      norms/rules/collections/SCH-R03.md: {base: "b0cb0c06f10244a7ee64f77f4100c8894916be2718ed5d70a7bd36c881f4aec2", state: clean}
+  components-kit:
+    kind: package
+    version: 0.1.0
+    sha256: "d617458e8e5a4d48948d71660fe3e973eb45d901e79d2945a88d5a4e7abc04fb"
+    installed: 2026-11-29
+    pages: {}
+  gallery:
+    kind: package
+    version: 0.1.0
+    sha256: "83486ea27a1098011e2dd7a32d238ac2e67d14ea35917305bf166185c3e1dc1e"
+    requires: {layout-basic: ^0.1.0, kit-style: ^0.4.0}
+    installed: 2026-11-29
+    pages: {}
+  kit-style:
+    kind: package
+    version: 0.4.1
+    sha256: "6cfe0b52db6c1b3b80f92b7217b2bfa71e41ae14e4bdc538d5038b6802f2e2c6"
+    requires: {components-kit: ^0.1.0, style-desktop: ^0.1.0, style-calm: ^0.1.0}
+    installed: 2026-11-29
+    pages:
+      design/kit-style.md: {base: "2e9e251423597ebeedc1aa522dd74263e22f6f1975146bbd1bd21ca11a0138ed", state: clean}
+      design/kit-style/kit.css: {base: "d3dacff944d38306b4609644e1fe1de094e4b6f7d8899aaa62e0543113dc926b", state: clean}
+      design/kit-style/page.js: {base: "de6f972f0bed213aaab418a07855d3ca5637c2d2cc52a6bc805e6fd0bf9f5ccb", state: clean}
+      design/kit-style/showcase.html: {base: "0336e91b0539b1f7d3d9bf706dd19a3dbacb522cfdc8013cb5852cff10bef990", state: clean}
+      design/kit-style/skins/calm.css: {base: "4dcaccc5de5d9b9f20abb3c92d31c029c241c9f02d60c0bf3df2bdea03093e43", state: clean}
+      design/kit-style/skins/desktop.css: {base: "9ca626edf802e6c93da526f985b2df111bd7df04199a7e7bafbda8e0e220c6c8", state: clean}
+      design/kit-style/skins/keer.css: {base: "f529912afb481a90c7e556d5631814068f155fa5cd85f360d0bbcce2328b6ffc", state: clean}
+      design/kit-style/skins/kit.css: {base: "d2eb320c218803132a1cd2cb43bec09648ca7975a3adbe42319e0fc5dc6fd64c", state: clean}
+      design/kit-style/skins/shtukbase.css: {base: "3e068d45a0e4a85ad2c4100c64678984e3ddf0349e809aaf6a3d26cb62249a77", state: clean}
+  layout-basic:
+    kind: package
+    version: 0.1.0
+    sha256: "5d76d255d9b77b3578ec7e82a4c1066f7a619b145417aad9c61b2e9454f274d6"
+    installed: 2026-11-29
+    pages: {}
+  layout-studio:
+    kind: package
+    version: 0.1.0
+    sha256: "1919c2705f618424c1b7eff2eb301679e013a0b750e3defc28ba52411b0a7706"
+    requires: {layout-basic: ^0.1.0}
+    installed: 2026-11-29
+    pages: {}
+  lenses-records:
+    kind: package
+    version: 0.1.0
+    sha256: "9efa8522ead6b385d70054f42c35103c6088f737a729a96654f0a2a81862dbe9"
+    installed: 2026-11-29
+    pages: {}
+  llm-provider:
+    kind: package
+    version: 0.1.0
+    sha256: "ec372fd94813f72c7b6373a6f9bb2730cb847c5b55728d701959be7edfab3f1f"
+    installed: 2026-11-29
+    pages: {}
+  style-calm:
+    kind: package
+    version: 0.1.0
+    sha256: "89c4a1337d942895370b650012a5507df60f82adb2dd02ebd8a481e5c7c47ed6"
+    installed: 2026-11-29
+    pages: {}
+  style-desktop:
+    kind: package
+    version: 0.1.0
+    sha256: "f0b076b9e414e89da48268d48cd84fdb4f7bdd504bfe90681ff10aaa8c5f8b59"
+    installed: 2026-11-29
+    pages: {}

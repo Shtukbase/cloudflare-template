@@ -1,0 +1,72 @@
+/* @tokens — the skin "Desktop" (id desktop): the look of the Shtukbase desktop app (engine/gui), so a lens or a
+ * layout in the browser reads as the same product.
+ * @skin desktop | Desktop
+ * Values are the desktop app's own: the light and dark sets of engine/gui/kit-base/src/theme.rs (ground, warm
+ * window grey, text tones, borders, the blue accent) and the select option palette of kit-base/src/tokens.rs
+ * (DS_OPTION_<HUE>_BG / _FG / _DOT): chips are tinted like Notion's options, the hue is the fill, no dot. Board
+ * columns take a faint tint of their status hue (--ct-*). Turned on by data-skin="desktop" on <html>; included
+ * after skins/kit.css or skins/calm.css. Skins are the one place where colour literals live.
+ */
+:root[data-skin="desktop"] {
+  /* dots (DS_OPTION_*_DOT) */
+  --c-default: #8e8b87; --c-gray: #8e8b87; --c-brown: #9f6b53; --c-orange: #d9730d; --c-yellow: #cb912f; --c-green: #448361; --c-blue: #337ea9; --c-purple: #9065b0; --c-pink: #c14c8a; --c-red: #d44c47; --c-teal: #2b8a83;
+  /* grounds: page white, the window and sidebar warm grey (bg_secondary), a deeper warm grey (bg_tertiary) */
+  --bg: #ffffff; --bg2: #f9f8f7; --bg3: #f0efed; --panel: #ffffff; --lx-card: #ffffff;
+  /* text, text_secondary, text_tertiary */
+  --ink: #2c2c2b; --lx-muted: #7d7a75; --faint: #a19e99;
+  /* border, border_strong; wash_hover, wash_pressed */
+  --line: #e6e5e3; --line2: #d4d3cf; --wash: rgba(33,27,23,.05); --wash2: rgba(33,27,23,.10);
+  --tray: #f9f8f7; --lx-accent: #2783de; --accent-soft: rgba(39,131,222,.12);
+  --canvas: #f7f7f7; --canvas-dot: #cdcdcd; --canvas-grid: #efeeec;
+  --card-hover: #f9f8f7;
+  /* the board card's two-step ink shadow (DS_BOARD_CARD_SHADOW_INK_1/_2) */
+  --shadow: 0 0 0 1px rgba(15,15,15,.08), 0 2px 4px rgba(15,15,15,.05);
+  --shadow-lift: 0 0 0 1px rgba(15,15,15,.08), 0 4px 12px rgba(15,15,15,.10), 0 16px 40px -12px rgba(15,15,15,.18);
+  --shadow-peek: 0 0 0 1px rgba(15,15,15,.08), -6px 0 24px rgba(15,15,15,.08);
+  /* chips: DS_OPTION_<HUE>_BG (tint) and _FG (text on tint); column tints are the same hue, much fainter */
+  --cb-default: rgba(42,28,0,.07);   --cf-default: #494846; --ct-default: rgba(42,28,0,.035);
+  --cb-gray: rgba(28,19,1,.11);      --cf-gray: #494846;    --ct-gray: rgba(28,19,1,.045);
+  --cb-brown: rgba(127,51,0,.16);    --cf-brown: #584437;   --ct-brown: rgba(127,51,0,.04);
+  --cb-orange: rgba(196,88,0,.20);   --cf-orange: #6a4222;  --ct-orange: rgba(196,88,0,.045);
+  --cb-yellow: rgba(209,156,0,.28);  --cf-yellow: #655121;  --ct-yellow: rgba(209,156,0,.06);
+  --cb-green: rgba(0,96,38,.16);     --cf-green: #2a533c;   --ct-green: rgba(0,96,38,.04);
+  --cb-blue: rgba(0,118,217,.20);    --cf-blue: #264a72;    --ct-blue: rgba(0,118,217,.045);
+  --cb-purple: rgba(92,0,163,.14);   --cf-purple: #553b69;  --ct-purple: rgba(92,0,163,.035);
+  --cb-pink: rgba(183,0,78,.15);     --cf-pink: #68354e;    --ct-pink: rgba(183,0,78,.035);
+  --cb-red: rgba(206,24,0,.16);      --cf-red: #6d3531;     --ct-red: rgba(206,24,0,.04);
+  --cb-teal: rgba(0,120,110,.16);    --cf-teal: #24524e;    --ct-teal: rgba(0,120,110,.04);
+  --lx-radius: 6px; --radius-lg: 10px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --selection: rgba(39,131,222,.18);
+  color-scheme: light;
+}
+:root[data-skin="desktop"][data-theme="dark"] {
+  --c-default: #7f7f7f; --c-gray: #8a8a8a; --c-brown: #a27763; --c-orange: #cb7b37; --c-yellow: #c19138; --c-green: #4f9768; --c-blue: #2e7cd1; --c-purple: #8d5bc1; --c-pink: #c94079; --c-red: #cd4945; --c-teal: #3f9c94;
+  /* the dark set: bg, bg_secondary, bg_tertiary, bg_raised */
+  --bg: #191919; --bg2: #202020; --bg3: #2c2c2c; --panel: #202020; --lx-card: #252525;
+  --ink: #d4d4d4; --lx-muted: #8f8f8f; --faint: #666666;
+  --line: #2f2f2f; --line2: #3d3d3d; --wash: rgba(255,255,255,.06); --wash2: rgba(255,255,255,.11);
+  --tray: #202020; --lx-accent: #529cca; --accent-soft: rgba(82,156,202,.18);
+  --canvas: #202020; --canvas-dot: #3a3a3a; --canvas-grid: #242424;
+  --card-hover: #2c2c2c;
+  --shadow: 0 0 0 1px rgba(255,255,255,.094), 0 2px 4px rgba(0,0,0,.3);
+  --shadow-lift: 0 0 0 1px rgba(255,255,255,.094), 0 12px 32px -10px rgba(0,0,0,.6);
+  --shadow-peek: 0 0 0 1px rgba(255,255,255,.094), -6px 0 24px rgba(0,0,0,.5);
+  --cb-default: #373737; --cf-default: #d4d4d4; --ct-default: rgba(255,255,255,.03);
+  --cb-gray: #474747;    --cf-gray: #d4d4d4;    --ct-gray: rgba(255,255,255,.035);
+  --cb-brown: #4a3228;   --cf-brown: #e0cfc5;   --ct-brown: rgba(160,100,70,.07);
+  --cb-orange: #5c3b23;  --cf-orange: #efd2b8;  --ct-orange: rgba(200,120,50,.07);
+  --cb-yellow: #564328;  --cf-yellow: #ecdcb4;  --ct-yellow: rgba(200,150,50,.07);
+  --cb-green: #243d30;   --cf-green: #c4e0cf;   --ct-green: rgba(70,150,100,.07);
+  --cb-blue: #143a4e;    --cf-blue: #bcd9ee;    --ct-blue: rgba(50,130,200,.08);
+  --cb-purple: #3c2d49;  --cf-purple: #dccbec;  --ct-purple: rgba(140,90,190,.07);
+  --cb-pink: #4e2c3c;    --cf-pink: #edc7d9;    --ct-pink: rgba(200,70,120,.07);
+  --cb-red: #522e2a;     --cf-red: #f0c6c2;     --ct-red: rgba(205,75,70,.07);
+  --cb-teal: #1d3d3a;    --cf-teal: #bfe2de;    --ct-teal: rgba(60,155,148,.07);
+  --selection: rgba(82,156,202,.28);
+  color-scheme: dark;
+}
+/* chips as the desktop app's select options: a tinted fill, 4px corners, no dot */
+:root[data-skin="desktop"] .lx-chip.dot { border-radius: 4px; padding: 0 6px; gap: 0; }
+:root[data-skin="desktop"] .lx-chip.dot::before { display: none; }

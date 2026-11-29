@@ -1,0 +1,11 @@
+.lx-gallery { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.lx-gallery .lx-card { cursor: default; display: flex; flex-direction: column; }
+.lx-gallery .hd { align-items: center; }
+.lx-gallery .ttl { margin: 0; }
+.lx-gallery .sub { overflow-wrap: anywhere; }
+.package-icon { width: 24px; height: 24px; flex: none; background: var(--ink); mask-size: contain; mask-position: center; mask-repeat: no-repeat; }
+.controls { margin-top: auto; padding-top: 12px; }
+.project-path { display: grid; gap: 4px; margin-top: 12px; color: var(--lx-muted); }
+.project-path input { width: 100%; padding: 5px 8px; border: 1px solid var(--line2); border-radius: var(--lx-radius); background: var(--bg); color: var(--ink); font: inherit; }
+.lx-gallery [hidden] { display: none; }
+.feedback:empty, #status:empty { margin: 0; padding: 0; }
