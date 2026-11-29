@@ -1,7 +1,19 @@
-const gallery = document.querySelector(".lx-gallery");
+const gallery = document.querySelector("#standard-packages");
 const template = document.querySelector("#card").content;
 const status = document.querySelector("#status");
 const marks = new Map();
+
+const community = globalThis.shtukCommunity ?? [];
+const communityCard = document.querySelector("#community-card").content;
+document.querySelector("#community-empty").hidden = community.length > 0;
+document.querySelector("#community-packages").replaceChildren(...community.map((pkg) => {
+  const node = communityCard.cloneNode(true);
+  node.querySelector(".ttl").textContent = `${pkg.title} · v${pkg.version}`;
+  node.querySelector(".sub").textContent = pkg.description;
+  node.querySelector(".community-author").textContent = `Автор · ${pkg.author}`;
+  node.querySelector("code").textContent = `shtuk install '${pkg.source}'`;
+  return node;
+}));
 
 function card(pkg) {
   const node = template.cloneNode(true);

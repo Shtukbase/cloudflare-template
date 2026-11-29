@@ -7,6 +7,14 @@
   <link rel="stylesheet" href="/_kit/components.css">
   <link rel="stylesheet" href="/_kit/style.css">
   <link rel="stylesheet" href="lens.css">
+  <style>
+    .record-field-button { justify-content: start; height: auto; min-height: 28px; max-width: 100%; padding: 0; color: inherit; white-space: normal; text-align: start; }
+    .record-editor { width: 100%; }
+    .record-editor fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+    .record-editor :is(input, select, textarea) { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--lx-radius); background: var(--bg); color: var(--ink); font: inherit; }
+    .record-editor textarea { resize: vertical; }
+    .record-editor .lx-tools { width: 100%; flex-wrap: wrap; margin: 4px 0 0; }
+  </style>
   <script src="/_pkg/layout-basic/lens.js"></script>
   <script src="views.js"></script>
   <script src="markdown.js"></script>
@@ -14,12 +22,34 @@
 <body>
   <p class="lens-error" role="alert" hidden>Не удалось загрузить запись.</p>
   <main class="record-page"></main>
+  <template id="record-editor">
+    <form class="record-editor">
+      <fieldset>
+        <div data-control></div>
+        <div class="lx-tools">
+          <span data-save><button class="lx-btn on" data-submit type="button">Сохранить</button></span>
+          <button class="lx-btn" data-cancel type="button">Отмена</button>
+        </div>
+        <div class="lx-md" data-conflict hidden>
+          <div class="callout">
+            <div role="status">Запись изменилась, пока вы её правили</div>
+            <div class="lx-tools">
+              <button class="lx-btn" data-reload type="button">Показать новую версию</button>
+              <button class="lx-btn on" data-keep type="button">Сохранить мою</button>
+            </div>
+          </div>
+        </div>
+        <p data-failed role="alert" hidden></p>
+      </fieldset>
+    </form>
+  </template>
   <script>
     const page = document.querySelector("main");
     const error = document.querySelector(".lens-error");
     const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeZone: "UTC" });
     const hues = new Set("default gray brown orange yellow green blue purple pink red teal".split(" "));
-    let revision = 0;
+    let drawId = 0;
+    let draftInput = null;
     let ready = false;
 
     page.addEventListener("click", (event) => {
@@ -60,25 +90,125 @@
       return typeof value === "object" ? JSON.stringify(value) : String(value);
     }
 
+    function editButton(label, record, key, property, text) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "lx-btn";
+      button.textContent = text;
+      button.setAttribute("aria-label", label);
+      button.onclick = () => editField(button, label, record, key, property);
+      return button;
+    }
+
+    function editField(button, label, record, key, property) {
+      if (draftInput) return draftInput.focus();
+      const value = key === null ? record.body : record.meta[key];
+      const options = property?.options;
+      const numeric = typeof value === "number" || (value == null && property?.kind === "number");
+      const json = typeof value === "boolean" || (value !== null && typeof value === "object");
+      const form = document.querySelector("#record-editor").content.firstElementChild.cloneNode(true);
+      const get = (part) => form.querySelector("[data-" + part + "]");
+      const fieldset = form.querySelector("fieldset");
+      const input = document.createElement(options?.length && !json ? "select"
+        : key === null || json || String(value).includes("\n") ? "textarea" : "input");
+      input.setAttribute("aria-label", label);
+      if (input.tagName === "SELECT") {
+        input.add(new Option("Пусто", ""));
+        for (const option of options) input.add(new Option(option.label ?? option.name, option.name));
+        if (value != null && !options.some(({ name }) => name === value)) input.add(new Option(value, value));
+      } else if (input.tagName === "TEXTAREA") {
+        input.rows = key === null ? 8 : 3;
+      } else if (numeric) {
+        input.type = "number";
+        input.step = "any";
+      }
+      input.value = json ? JSON.stringify(value, null, 2) : value ?? "";
+      const initial = input.value;
+      get("control").append(input);
+      button.replaceWith(form);
+      draftInput = input;
+      input.focus();
+      let conflict = null;
+      const finish = () => {
+        draftInput = null;
+        form.replaceWith(button);
+        button.focus();
+        draw();
+      };
+      async function save(keepMine = false) {
+        if (fieldset.disabled || (conflict && !keepMine) || !input.reportValidity()) return;
+        if (!conflict && input.value === initial) return finish();
+        const failed = get("failed");
+        failed.hidden = true;
+        let next;
+        try {
+          next = json ? JSON.parse(input.value)
+            : numeric ? (input.value === "" ? null : Number(input.value))
+            : input.tagName === "SELECT" ? input.value || null : input.value;
+        } catch {
+          failed.textContent = "Проверьте формат JSON.";
+          failed.hidden = false;
+          return;
+        }
+        const patch = key === null ? { body: next } : { meta: { [key]: next } };
+        const recreate = conflict?.text === null ? { meta: record.meta, body: record.body } : {};
+        const params = { path: record.path, revision: conflict?.revision ?? record.revision, ...recreate, ...patch };
+        if (recreate.meta && patch.meta) params.meta = { ...recreate.meta, ...patch.meta };
+        fieldset.disabled = true;
+        try {
+          await shtuk.call("records.write", params);
+          finish();
+        } catch (cause) {
+          let details;
+          try { details = JSON.parse(cause.message); } catch { /* Other errors are plain text. */ }
+          if (details?.kind === "conflict" && typeof details.revision === "string") {
+            conflict = details;
+            get("save").hidden = true;
+            get("conflict").hidden = false;
+          } else {
+            failed.textContent = "Не удалось сохранить запись. Попробуйте ещё раз.";
+            failed.hidden = false;
+          }
+        } finally {
+          fieldset.disabled = false;
+          if (draftInput === input) input.focus();
+        }
+      }
+      // Lenses run in a sandbox without allow-forms: a submit event never fires, so save on click and Enter.
+      form.onsubmit = (event) => { event.preventDefault(); save(); };
+      form.querySelector("[data-submit]").onclick = () => save();
+      form.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && event.target.tagName === "INPUT") { event.preventDefault(); save(); }
+      });
+      get("keep").onclick = () => save(true);
+      get("reload").onclick = finish;
+      get("cancel").onclick = finish;
+    }
+
     async function draw() {
-      const current = ++revision;
+      if (draftInput) return;
+      const current = ++drawId;
       try {
         const folder = shtuk.path.slice(0, shtuk.path.lastIndexOf("/")) || "/";
-        const [{ path, meta, body }, properties] = await Promise.all([
+        const [record, properties] = await Promise.all([
           shtuk.call("records.read", { path: shtuk.path }),
           collectionProperties(folder).catch(() => ({})),
         ]);
-        if (current !== revision) return;
+        if (current !== drawId || draftInput) return;
 
+        const { path, meta, body, revision } = record;
+        const editable = typeof revision === "string";
         const heading = document.createElement("h1");
         heading.textContent = meta.title ?? path.split("/").at(-1).replace(/\.md$/, "");
+        const titleEdit = editable ? [editButton("Название", record, "title", null, "Изменить название")] : [];
         const icon = document.createElement("div");
         icon.className = "record-icon";
         icon.textContent = typeof meta.icon === "string" && meta.icon.length <= 4 ? meta.icon : "";
         const list = document.createElement("dl");
         list.className = "record-fields";
-        for (const [key, value] of Object.entries(meta)) {
+        for (const key of new Set([...Object.keys(meta), ...Object.keys(properties)])) {
           if (key === "title" || key === "type" || key === "icon") continue;
+          const value = Object.hasOwn(meta, key) ? meta[key] : undefined;
           const property = Object.hasOwn(properties, key) ? properties[key] : undefined;
           const label = document.createElement("dt");
           const field = document.createElement("dd");
@@ -88,24 +218,31 @@
           if (option || property?.kind === "select" || property?.kind === "phase") {
             const chip = document.createElement("span");
             chip.className = "lx-chip hue-" + (hues.has(option?.color) ? option.color : "default");
-            chip.textContent = display(value, property);
+            chip.textContent = display(value, property) || "Пусто";
             field.append(chip);
           } else {
             field.textContent = display(value, property);
             if (!field.textContent) { field.textContent = "Пусто"; field.className = "empty"; }
+          }
+          if (editable) {
+            const button = editButton(property?.label ?? key, record, key, property, "");
+            button.classList.add("record-field-button");
+            button.append(...field.childNodes);
+            field.append(button);
           }
           list.append(label, field);
         }
         const content = document.createElement("div");
         content.className = "lx-md record-body";
         content.innerHTML = recordMarkdown(body);
-        page.replaceChildren(...(icon.textContent ? [icon] : []), heading, ...(list.childElementCount ? [list] : []),
-          document.createElement("hr"), content);
+        const bodyEdit = editable ? [editButton("Текст записи", record, null, null, "Изменить текст")] : [];
+        page.replaceChildren(...(icon.textContent ? [icon] : []), heading, ...titleEdit,
+          ...(list.childElementCount ? [list] : []), document.createElement("hr"), content, ...bodyEdit);
         error.hidden = true;
       } catch {
-        if (current === revision) error.hidden = false;
+        if (current === drawId && !draftInput) error.hidden = false;
       } finally {
-        if (current === revision && !ready) {
+        if (current === drawId && !ready) {
           ready = true;
           shtuk.ready();
         }

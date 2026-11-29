@@ -11,7 +11,7 @@
     .lx-gallery .lx-card { cursor: default; display: flex; flex-direction: column; }
     .lx-gallery .hd { align-items: center; }
     .lx-gallery .ttl { margin: 0; }
-    .lx-gallery .sub, .redeploy { overflow-wrap: anywhere; }
+    .lx-gallery .sub, .redeploy, .community-command { overflow-wrap: anywhere; }
     .package-icon { width: 24px; height: 24px; flex: none; background: var(--ink); mask-size: contain; mask-position: center; mask-repeat: no-repeat; }
     .controls { margin-top: auto; padding-top: 12px; }
     .project-path { display: grid; gap: 4px; margin-top: 12px; color: var(--lx-muted); }
@@ -21,13 +21,19 @@
     .redeploy code { display: block; margin-top: 4px; }
   </style>
   <script src="/_pkg/layout-basic/lens.js"></script>
+  <script defer src="community.js"></script>
   <script defer src="gallery.js"></script>
 </head>
 <body>
   <main class="lx-gallery-wrap">
     <h1>Галерея</h1>
     <p class="lx-empty" role="status" id="status"></p>
-    <section class="lx-gallery" aria-label="Пакеты и шаблоны проектов"></section>
+    <section id="standard-packages" class="lx-gallery" aria-label="Пакеты и шаблоны проектов"></section>
+    <section aria-labelledby="community-title">
+      <h2 id="community-title">Сообщество</h2>
+      <div id="community-packages" class="lx-gallery"></div>
+      <p id="community-empty" class="lx-empty">Пока нет пакетов сообщества.</p>
+    </section>
   </main>
   <template id="card">
     <article class="lx-card full">
@@ -46,6 +52,15 @@
         <button class="lx-btn cancel" type="button" hidden>Отмена</button>
       </div>
       <p class="lx-empty feedback" role="status"></p>
+    </article>
+  </template>
+  <template id="community-card">
+    <article class="lx-card full">
+      <h3 class="ttl"></h3>
+      <p class="sub"></p>
+      <p class="sub community-author"></p>
+      <div class="chips"><span class="lx-chip">Без проверки</span></div>
+      <p class="sub community-command">Установка в терминале из папки пространства<br><code></code></p>
     </article>
   </template>
 </body>

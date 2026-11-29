@@ -24,15 +24,18 @@ export const tools = [
   },
   {
     name: 'records_read',
-    description: 'Read a record’s metadata and Markdown body.',
+    description: 'Read a Markdown page or record, including metadata, body, and the revision for a guarded write.',
     inputSchema: { type: 'object', properties: { path }, required: ['path'] },
   },
   {
     name: 'records_write',
-    description: 'Create or update a record, merging metadata and replacing the body when provided.',
+    description: 'Create or update a Markdown page or record. Pass the revision from records_read when editing and send only changed metadata keys. On conflict, review the current text before retrying with the new revision. Omit revision for legacy unconditional writes.',
     inputSchema: {
       type: 'object',
-      properties: { path, meta: { type: 'object' }, body: { type: 'string' } },
+      properties: {
+        path, meta: { type: 'object' }, body: { type: 'string' },
+        revision: { type: 'string', description: 'Revision returned by records_read or a conflict.' },
+      },
       required: ['path'],
     },
   },

@@ -1,7 +1,7 @@
 ---
 type: Package
 id: gallery
-version: 0.1.0
+version: 0.1.1
 title: "Package gallery"
 description: "Browse packages and create projects from blueprints inside a space."
 icon: icon.svg

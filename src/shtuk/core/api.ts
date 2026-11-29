@@ -1,4 +1,5 @@
 import { type WriteChecks, writeChecked } from './checks.ts';
+import { digest } from './digest.ts';
 import { packageApi, type PackageHost } from './packages.ts';
 import { type Store, isSpacePath } from './store.ts';
 import { toolAction, tools } from './tools.ts';
@@ -78,13 +79,50 @@ function replaceMeta(yaml: Yaml, head: string, changes: Meta, eol: string): stri
   return rewritten;
 }
 
+const fileRevision = async (text: string | null) => text === null ? 'missing' : (await digest(text)).slice(0, 32);
+
+class RevisionConflict extends Error {
+  readonly kind = 'conflict';
+
+  constructor(readonly revision: string, readonly text: string | null) {
+    // Hosts and sandboxed shells forward only Error.message.
+    super(JSON.stringify({ kind: 'conflict', message: 'The file changed since you read it.', revision, text }));
+  }
+}
+
+function sameFields(yaml: Yaml, base: string, current: string, patch: Meta) {
+  if (base === current) return true;
+  let remaining = 1024;
+  function equal(a: unknown, b: unknown): boolean {
+    if (--remaining < 0) return false;
+    if (Object.is(a, b)) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    const prototype = Object.getPrototypeOf(a);
+    if (prototype !== Object.getPrototypeOf(b) || ![null, Object.prototype, Array.prototype].includes(prototype)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((key) =>
+      Object.hasOwn(b, key) && equal((a as Meta)[key], (b as Meta)[key]));
+  }
+  try {
+    const before = parseMeta(yaml, base);
+    const now = parseMeta(yaml, current);
+    return Object.keys(patch).every((key) => Object.hasOwn(before, key) === Object.hasOwn(now, key)
+      && equal(before[key], now[key]));
+  } catch {
+    return false;
+  }
+}
+
 export function makeApi(store: Store, yaml: Yaml, host: Host): ApiCall {
   const packages = packageApi(store, yaml, host.info, host.packages);
-  async function read(path: string) {
+  // shortcut: retain recent headers in memory for merges, fall back to a conflict after eviction or restart.
+  const readHeaders = new Map<string, string>();
+  const headerKey = (path: string, revision: string) => path + '\0' + revision;
+  async function readPage(path: string) {
     const text = await store.get(path);
     if (text === null) throw new Error(`File not found: ${path}`);
     const { head, body } = splitPage(text);
-    return { path, meta: parseMeta(yaml, head), body };
+    return { text, head, meta: parseMeta(yaml, head), body };
   }
 
   const title = (path: string, meta: Meta) => meta.title || fileTitle(path);
@@ -103,30 +141,52 @@ export function makeApi(store: Store, yaml: Yaml, host: Host): ApiCall {
       case 'project.create': return packages.install(args.blueprint, { at: args.at, defaults: args.defaults });
       case 'tree':
         return Promise.all(markdown(await list()).map(async (path) => {
-          const { meta } = await read(path);
+          const { meta } = await readPage(path);
           return { path, type: meta.type ?? 'Page', title: title(path, meta), icon: meta.icon ?? null };
         }));
       case 'records.list': {
         const path = checkedPath(args.collection, true);
-        const { meta } = await read(path);
+        const { meta } = await readPage(path);
         if (meta.type !== 'Collection') throw new Error(`Not a Collection: ${path}`);
         const folder = (isMap(meta.items) ? meta.items.path : undefined) || meta.writeTo;
         const dir = typeof folder === 'string' ? folder.replace(/\/$/, '') : folder;
         const prefix = folder === '/' ? '/' : checkedPath(dir) + '/';
         const direct = markdown(await list(prefix)).filter((item) => item.startsWith(prefix) && !item.slice(prefix.length).includes('/'));
         const items = await Promise.all(direct.map(async (item) => {
-          const { meta } = await read(item);
+          const { meta } = await readPage(item);
           return { path: item, meta, title: title(item, meta) };
         }));
         return { collection: { path, title: title(path, meta), icon: meta.icon ?? null, properties: meta.properties ?? {} }, items };
       }
-      case 'records.read': return read(checkedPath(args.path, true));
+      case 'records.read': {
+        const path = checkedPath(args.path, true);
+        const { text, head, meta, body } = await readPage(path);
+        const revision = await fileRevision(text);
+        if (head.length <= 32_768) {
+          const key = headerKey(path, revision);
+          readHeaders.delete(key);
+          readHeaders.set(key, head);
+          const oldest = readHeaders.keys().next().value;
+          if (readHeaders.size > 64 && oldest !== undefined) readHeaders.delete(oldest);
+        }
+        return { path, meta, body, revision };
+      }
       case 'records.write': {
         const path = checkedPath(args.path, true);
-        const { meta, body } = args;
+        const { meta, body, revision } = args;
         if (meta !== undefined && !isMap(meta)) throw new Error('meta must be a map');
         if (body !== undefined && typeof body !== 'string') throw new Error('body must be a string');
-        const page = splitPage(await store.get(path) ?? '');
+        if (revision !== undefined && typeof revision !== 'string') throw new Error('revision must be a string');
+        const text = await store.get(path);
+        const page = splitPage(text ?? '');
+        if (revision !== undefined) {
+          const current = await fileRevision(text);
+          if (revision !== current) {
+            const base = readHeaders.get(headerKey(path, revision));
+            if (text === null || base === undefined || body !== undefined || !meta || !Object.keys(meta).length
+              || !sameFields(yaml, base, page.head, meta)) throw new RevisionConflict(current, text);
+          }
+        }
         let header = page.header;
         if (meta && Object.keys(meta).length) {
           const head = replaceMeta(yaml, page.head, meta, page.eol);

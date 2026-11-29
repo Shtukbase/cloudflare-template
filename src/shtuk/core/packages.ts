@@ -3,6 +3,7 @@ import { Fail } from "../fail.ts";
 import { lookup } from "../facts.ts";
 import { resolve } from "../resolve.ts";
 import { checkRange, isVersion } from "../semver.ts";
+import { digest } from "./digest.ts";
 import { isSpacePath } from "./store.ts";
 export const packageRoot = "/.shtukbase/packages";
 export const packageLock = `/.shtukbase/${LOCKS[0]}`;
@@ -13,7 +14,6 @@ export function packageFiles(pkg, names, yaml) {
 }
 const map = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const digest = async (text) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))), (byte) => byte.toString(16).padStart(2, "0")).join("");
 export function packageApi(store, yaml, info, options) {
   async function localOrSeed(path) {
     return await store.get(path) ?? await options?.seed?.(path) ?? null;
