@@ -33,7 +33,8 @@ Run: `bun apps/standard/packages/layout-studio/test/fake-host.ts 4377` (add `CAC
 - `a` omitted when 0; `s` is the right half; `f=R` when the right half has focus; `p` the panel tab.
 - `?path=&lens=` (layout-basic links, `lens.js` standalone `open`) is accepted as one tab.
 - Every change is a `pushState`; a focus change is a `replaceState`. The last URL is also kept in
-  `localStorage['studio.last']` and used when `/` is opened bare.
+  `localStorage['studio.last']` and used when `/` is opened bare. Under a path such as `/s/<id>/`,
+  navigation, API and lens URLs stay under that path, and the last URL is saved per space.
 
 ## Caching
 

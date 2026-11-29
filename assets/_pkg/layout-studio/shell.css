@@ -3,7 +3,7 @@
    for the document, a resize edge that is a hair at rest and a 3px grip on hover.
    Laid out as the desktop app: the window ground (--bg2) carries the bar, the sidebar and the tab strips; the
    document and the panel are white sheets with a hairline edge and 10px corners. */
-:root { --st-side-w: 270px; --st-panel-w: 320px; --st-strip-h: 38px; }
+:root { --st-side-w: 248px; --st-panel-w: 320px; --st-strip-h: 38px; }
 :root[data-side="narrow"] { --st-side-w: 200px; }
 :root[data-side="wide"] { --st-side-w: 300px; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); color: var(--ink); font-family: var(--font); }
@@ -14,12 +14,13 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-top { gap: 4px; height: 44px; border-bottom: 0; padding: 0 8px 0 12px; background: var(--bg2); }
 .st-top .lx-btn.icon { width: 28px; height: 28px; border-radius: 6px; color: var(--lx-muted); }
 .st-top .lx-btn.icon:hover { background: var(--wash); color: var(--ink); }
-.st-top .lx-crumbs { flex: 1 1 auto; }
+.st-spaces { display: none; text-decoration: none; }
+[data-saas] .st-spaces { display: inline-flex; }
 .st-space { font-weight: 500; font-size: 14px; }
 .st-body { display: flex; min-height: 0; border-top: 0; background: var(--bg2); padding: 0 8px 8px 0; box-sizing: border-box; }
 
 /* Lens switch of the focused side */
-.st-lenses { display: flex; gap: 4px; flex: none; margin-right: 6px; }
+.st-lenses { display: flex; gap: 4px; flex: none; margin-left: auto; margin-right: 6px; }
 .st-ltab, .st-ptab { height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 14px;
   color: var(--lx-muted); cursor: pointer; white-space: nowrap; }
 .st-ltab:hover, .st-ptab:hover { background: var(--wash); color: var(--ink); }
@@ -46,9 +47,16 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-row:hover { background: var(--wash); }
 .st-row.on { background: var(--wash2); font-weight: 500; }
 .st-row .car { width: 14px; flex: none; display: inline-flex; justify-content: center; color: var(--faint); font-size: 8px; }
-.st-row .car.open { transform: rotate(90deg); }
 .st-row .ic { width: 20px; flex: none; text-align: center; font-size: 17px; line-height: 1; }
 .st-row .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.st-branch { display: flex; align-items: center; gap: 2px; }
+.st-branch .st-row { flex: 1; min-width: 0; padding-left: 6px; }
+.st-side button.st-row { justify-content: flex-start; gap: 8px; width: 100%; font: inherit; }
+.st-fold { flex: none; }
+.st-fold .car { display: inline-flex; color: var(--lx-muted); font-size: 13px; }
+.st-side button.st-fold.st-row { padding: 0 8px 0 0; border: 0; background: none; box-shadow: none; height: 30px; }
+.st-side button.st-fold.st-row:hover { background: var(--wash); }
+.st-fold[aria-expanded="true"] .car { transform: rotate(90deg); }
 
 /* Main: the tab strip over the stage. */
 .st-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg2); }
@@ -79,8 +87,11 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-app.no-tabs .st-tabs .st-tab { max-width: none; }
 
 /* Stage: all main frames in one box (moving a frame would reload it); the slot class places it. */
-.st-stage, .st-pstage { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--bg);
+.st-content, .st-pstage { flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--bg);
   border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--line); }
+.st-content { display: flex; flex-direction: column; }
+.st-content .lx-crumbs { flex: none; height: 30px; padding: 0 12px; }
+.st-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .st-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; box-sizing: border-box;
   visibility: hidden; opacity: 0; pointer-events: none; background: var(--bg); }
 .st-frame.on { visibility: visible; opacity: 1; pointer-events: auto; }
@@ -101,3 +112,4 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-app.resizing, .st-app.resizing * { cursor: col-resize !important; user-select: none; }
 .st-app.resizing .st-frame { pointer-events: none !important; }
 .st-app.no-panel .st-panel, .st-app.no-panel .st-handle { display: none; }
+#panel-btn[hidden] { display: none; }

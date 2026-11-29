@@ -26,7 +26,7 @@
     "html_handling": "none"
   },
   "vars": {
-    "SPACE_INFO": "{\"name\":\"Shtukbase\",\"layout\":{\"package\":\"layout-studio\",\"file\":\"shell.html\"},\"lenses\":[{\"id\":\"chat\",\"package\":\"chat\",\"file\":\"lens/chat.html\",\"title\":\"Чат\",\"for\":\"Space\",\"slot\":\"panel\"},{\"id\":\"gallery\",\"package\":\"gallery\",\"file\":\"lens/gallery.html\",\"title\":\"Галерея\",\"for\":\"Space\",\"slot\":\"main\"},{\"id\":\"table\",\"package\":\"lenses-records\",\"file\":\"lens/table.html\",\"title\":\"Таблица\",\"for\":\"Collection\",\"slot\":\"main\"},{\"id\":\"board\",\"package\":\"lenses-records\",\"file\":\"lens/board.html\",\"title\":\"Доска\",\"for\":\"Collection\",\"slot\":\"main\"},{\"id\":\"record\",\"package\":\"lenses-records\",\"file\":\"lens/record.html\",\"title\":\"Запись\",\"for\":\"Record\",\"slot\":\"main\"}]}"
+    "SPACE_INFO": "{\"name\":\"Shtukbase\",\"layout\":{\"package\":\"layout-studio\",\"file\":\"shell.html\"},\"lenses\":[{\"id\":\"chat\",\"package\":\"chat\",\"file\":\"lens/chat.html\",\"title\":\"Чат\",\"for\":\"Space\",\"slot\":\"panel\"},{\"id\":\"gallery\",\"package\":\"gallery\",\"file\":\"lens/gallery.html\",\"title\":\"Галерея\",\"for\":\"Space\",\"slot\":\"panel\"},{\"id\":\"table\",\"package\":\"lenses-records\",\"file\":\"lens/table.html\",\"title\":\"Таблица\",\"for\":\"Collection\",\"slot\":\"main\"},{\"id\":\"board\",\"package\":\"lenses-records\",\"file\":\"lens/board.html\",\"title\":\"Доска\",\"for\":\"Collection\",\"slot\":\"main\"},{\"id\":\"record\",\"package\":\"lenses-records\",\"file\":\"lens/record.html\",\"title\":\"Запись\",\"for\":\"Record\",\"slot\":\"main\"}]}"
   },
   "secrets": {
     "required": [

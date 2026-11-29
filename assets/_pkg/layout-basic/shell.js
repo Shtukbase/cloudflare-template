@@ -6,6 +6,8 @@
   var READY_TIMEOUT = 800;
   var KEEP_FRAMES = 6;
   var POLL_MS = 5000;
+  var base = location.pathname.includes('/_pkg/')
+    ? location.pathname.split('/_pkg/')[0] + '/' : new URL('.', location.href).pathname;
 
   var $ = function (id) { return document.getElementById(id); };
   var side = $('side'), stage = $('stage'), tabsEl = $('tabs'), empty = $('empty');
@@ -29,7 +31,7 @@
 
   // ---------- API ----------
   function api(action, params) {
-    return fetch('/_api', {
+    return fetch(base + '_api', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
@@ -71,7 +73,7 @@
   }
   function frameKey(lens, path) { return lens.package + '/' + lens.file + '|' + path; }
   function frameUrl(lens, path) {
-    return '/_pkg/' + encodeURIComponent(lens.package) + '/' + lens.file.split('/').map(encodeURIComponent).join('/') +
+    return base + '_pkg/' + encodeURIComponent(lens.package) + '/' + lens.file.split('/').map(encodeURIComponent).join('/') +
       '?path=' + encodeURIComponent(path) + '&skin=' + skin() + '&theme=' + theme() + viewsParam(path);
   }
   // The views of a collection (its lenses) go in the frame URL, so a lens drawing its own switch needs no call.
@@ -87,7 +89,9 @@
     if (f) { f.used = performance.now(); return f; }
     var el = document.createElement('iframe');
     el.className = 'ls-frame';
-    el.setAttribute('sandbox', 'allow-scripts');
+    // The bundled record renderer supplies safe external links that open as normal tabs.
+    el.setAttribute('sandbox', lens.package === 'lenses-records' && lens.file === 'lens/record.html'
+      ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts');
     el.setAttribute('title', lens.title || lens.id);
     el.setAttribute('aria-hidden', 'true');
     el.tabIndex = -1;
@@ -142,9 +146,12 @@
       api(msg.action, msg.params).then(function (result) {
         src.postMessage({ type: 'reply', id: msg.id, result: result }, '*');
         if (msg.action === 'records.write') afterWrite(msg.params && msg.params.path);
+        if (msg.action === 'packages.install' || msg.action === 'project.create') afterInstall();
       }, function (err) {
         src.postMessage({ type: 'reply', id: msg.id, error: String(err && err.message || err) }, '*');
       });
+    } else if (msg.type === 'changed' && msg.what === 'packages') {
+      afterInstall();
     } else if (msg.type === 'storage' && typeof msg.key === 'string') {
       // Lens storage (lens.js shtuk.storage): sandboxed frames have none, the shell keeps it.
       var k = 'shtuk.lens.' + (f.lens && f.lens.package) + '.' + msg.key, r = null;
@@ -167,6 +174,25 @@
   function afterWrite(path) {
     postAll({ type: 'changed', path: path });
     refreshTree();
+  }
+  // An install brings new lenses: read space.info again; the sidebar updates row by row, open frames stay.
+  var infoSig = '';
+  function afterInstall() {
+    return Promise.all([api('space.info'), refreshTree()]).then(function (res) {
+      var next = res[0], sig = JSON.stringify(next);
+      if (!next || sig === infoSig) return;
+      infoSig = sig;
+      var was = state.lens;
+      state.info = next;
+      // Keep the open lens object: frames and the top bar compare lenses by identity.
+      if (was) (next.lenses || []).forEach(function (l, i) {
+        if (l.id === was.id && l.package === was.package) next.lenses[i] = was;
+      });
+      renderSide();
+      if (state.path && !state.lens) navigate(state.path, null, false);
+      else if (state.path) { renderTabs(state.path, state.lens); markActive(state.path); }
+      postAll({ type: 'changed', what: 'packages' });
+    }).catch(function () {});
   }
 
   // ---------- navigation ----------
@@ -439,6 +465,7 @@
   // ---------- boot ----------
   Promise.all([api('space.info'), api('tree')]).then(function (res) {
     state.info = res[0] || {};
+    infoSig = JSON.stringify(res[0]);
     setTree(res[1] || []);
     $('space-name').textContent = state.info.name || 'Shtukbase';
     renderSide();

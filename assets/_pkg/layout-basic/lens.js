@@ -1,12 +1,14 @@
 // lens.js: the client every lens links (contract §7). Gives the page window.shtuk.
 // In a frame (sandbox="allow-scripts", opaque origin) it talks to the shell by postMessage and
-// matches replies by id; standalone (no parent) it calls POST /_api itself.
+// matches replies by id; standalone (no parent) it calls the space API itself.
 // Link it in <head> without defer: it sets data-skin / data-theme on <html> before the first paint.
 (function () {
   'use strict';
   var root = document.documentElement;
   var query = new URLSearchParams(location.search);
   var framed = window.parent !== window;
+  var packagePath = location.pathname.indexOf('/_pkg/');
+  var base = packagePath === -1 ? '/' : location.pathname.slice(0, packagePath + 1);
 
   function applyTheme(skin, theme) {
     root.setAttribute('data-skin', skin || 'desktop');
@@ -93,7 +95,7 @@
   function call(action, params) {
     if (framed) return ask({ type: 'call', action: action, params: params || {} });
     var body = Object.assign({ do: action }, params || {});
-    return fetch('/_api', {
+    return fetch(base + '_api', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
@@ -119,7 +121,7 @@
       if (mode) msg.mode = mode;
       if (lens) msg.lens = String(lens);
       if (framed) post(msg);
-      else location.href = '/?path=' + encodeURIComponent(path) + (lens ? '&lens=' + encodeURIComponent(lens) : '');
+      else location.href = base + '?path=' + encodeURIComponent(path) + (lens ? '&lens=' + encodeURIComponent(lens) : '');
     },
     // A lens that draws its own view switch sets shtuk.ownViews = true before ready: the shell hides its own.
     ownViews: false,

@@ -31,6 +31,11 @@ Open **Chat** in Studio's side panel. Enter your model provider's API key in the
 
 For a new copy, run the Deploy to Cloudflare button again. To update an existing space, pull the latest template changes into the Git repository connected to its Worker and sync that repository with GitHub. Workers Builds deploys the changes to the same Worker and keeps its Durable Object data.
 
+To add a package that needs a redeploy, run the gallery card's export command from the Shtukbase
+monorepo. Set `TEMPLATE_EXPORT` to a new directory and repeat `--bundle <id>` for any extra packages
+you already ship. Copy the export's `assets/_registry.json` into the repository connected to the
+Worker and sync it with GitHub.
+
 ## Run locally
 
 Run `bun install`. Copy `.dev.vars.example` to `.dev.vars` and set a local token. Run `bunx wrangler dev --local`, open the local URL, and sign in with that token.

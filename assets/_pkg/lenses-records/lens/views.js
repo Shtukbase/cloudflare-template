@@ -53,7 +53,7 @@
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
   }
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const lowerInitial = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
   const el = (tag, cls, html) => {
     const node = document.createElement(tag);
@@ -124,7 +124,7 @@
         icon.textContent = collection.icon || meta?.icon || "";
         icon.hidden = !icon.textContent;
         title.textContent = collection.title;
-        count.textContent = n + " " + cap(plural(n, nounsFrom(meta ?? { title: collection.title })));
+        count.textContent = n + " " + lowerInitial(plural(n, nounsFrom(meta ?? { title: collection.title })));
       },
       get query() { return search.hidden ? "" : search.value.trim().toLowerCase(); },
     };

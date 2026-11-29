@@ -9,19 +9,22 @@
  */
 (function () {
   var root = document.documentElement;
+  var labels = /^ru(?:-|$)/i.test(root.lang)
+    ? { light: "Светлая", dark: "Тёмная", title: "Переключить светлую или тёмную тему" }
+    : { light: "Light", dark: "Dark", title: "Light or dark theme" };
   function get() { try { return localStorage.getItem("lx-theme"); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem("lx-theme", v); } catch (e) {} }
   function apply() {
     var t = get() || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     root.setAttribute("data-theme", t === "dark" ? "dark" : "light");
-    if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "Dark" : "Light";
+    if (btn) btn.textContent = labels[root.getAttribute("data-theme")];
   }
   var btn = null;
   function draw() {
     if (root.getAttribute("data-kx-switch") === "off" || window.self !== window.top) return;
     var box = document.createElement("div"); box.className = "kx-switch floating";
     btn = document.createElement("button");
-    btn.type = "button"; btn.title = "Light or dark theme"; box.appendChild(btn);
+    btn.type = "button"; btn.title = labels.title; box.appendChild(btn);
     btn.addEventListener("click", function () { set(root.getAttribute("data-theme") === "dark" ? "light" : "dark"); apply(); });
     document.body.appendChild(box); apply();
   }

@@ -1,6 +1,8 @@
 // layout-studio shell: tabs, a split main area and a resizable right panel. Lenses are the same as
 // in layout-basic (they link /_pkg/layout-basic/lens.js). All view state lives in the URL; frames of
 // open tabs stay alive, closed ones go to an LRU. See README.md.
+import { groupSidebar } from './sidebar.js';
+
 (function () {
   'use strict';
   var T0 = performance.now();
@@ -9,7 +11,10 @@
   var POLL_MS = 5000;
   var PANEL_W = { rest: 320, least: 240, most: 560 };
   var MIN_DOC = 480;
-  var SIDE_W = { narrow: 200, normal: 248, wide: 300 };
+  var base = location.pathname.includes('/_pkg/')
+    ? location.pathname.split('/_pkg/')[0] + '/' : new URL('.', location.href).pathname;
+  var lastKey = base === '/' ? 'studio.last' : 'studio.last:' + base;
+  var groupKey = 'studio.sidebarGroups:' + base;
 
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
@@ -25,12 +30,16 @@
   var frames = new Map();       // key -> frame record
   var current = { L: null, R: null, P: null };
   var slotTok = { L: 0, R: 0, P: 0 };
-  var collapsed = new Set();
+  var toggledGroups = new Set();
+  try {
+    var savedGroups = JSON.parse(localStorage.getItem(groupKey));
+    if (Array.isArray(savedGroups)) toggledGroups = new Set(savedGroups);
+  } catch (e) {}
   var seq = 0;
 
   // ---------------------------------------------------------------- api
   function api(action, params) {
-    return fetch('/_api', {
+    return fetch(base + '_api', {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
       body: JSON.stringify(Object.assign({ do: action }, params || {}))
     }).then(function (r) { return r.json(); }).then(function (d) {
@@ -79,16 +88,14 @@
   }
   function applySettings() {
     app.classList.toggle('no-tabs', !settings.tabs);
-    app.classList.toggle('no-panel', !settings.panel);
     root.setAttribute('data-side', settings.sidebarWidth);
-    root.style.setProperty('--st-side-w', (SIDE_W[settings.sidebarWidth] || SIDE_W.normal) + 'px');
-    $('panel-btn').classList.toggle('on', !!settings.panel);
     renderSettings();
   }
   function renderSettings() {
     var pop = $('settings');
     pop.textContent = '';
     settingDefs.forEach(function (d) {
+      if (d.key === 'panel' && !panelLenses().length) return;
       var row = document.createElement('label');
       row.className = 'st-set';
       var t = document.createElement('span');
@@ -130,7 +137,6 @@
   function skin() { return root.getAttribute('data-skin') || 'desktop'; }
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   // Top bar, as the desktop: sidebar toggle (kept), back and forward through the browser history.
-  try { if (localStorage.getItem('shtuk.sideHidden') === '1') document.documentElement.setAttribute('data-side-hidden', ''); } catch (e) {}
   $('side-btn').addEventListener('click', function () {
     var root = document.documentElement, hide = !root.hasAttribute('data-side-hidden');
     if (hide) root.setAttribute('data-side-hidden', ''); else root.removeAttribute('data-side-hidden');
@@ -166,7 +172,7 @@
     return list.find(function (l) { return l.id === view.lens; }) || list[0] || null;
   }
   function lensSrc(lens, path) {
-    return '/_pkg/' + lens.package + '/' + lens.file.split('/').map(encodeURIComponent).join('/') +
+    return base + '_pkg/' + lens.package + '/' + lens.file.split('/').map(encodeURIComponent).join('/') +
       '?path=' + encodeURIComponent(path) + '&skin=' + skin() + '&theme=' + theme() + viewsParam(lens, path);
   }
   // The views of a collection (its lenses) go in the frame URL, so a lens drawing its own switch needs no call.
@@ -193,7 +199,9 @@
     if (free) { free.used = performance.now(); return free; }
     var el = document.createElement('iframe');
     el.className = 'st-frame';
-    el.setAttribute('sandbox', 'allow-scripts');
+    // The bundled record renderer supplies safe external links that open as normal tabs.
+    el.setAttribute('sandbox', lens.package === 'lenses-records' && lens.file === 'lens/record.html'
+      ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts');
     el.setAttribute('title', lens.title || lens.id);
     el.setAttribute('aria-hidden', 'true');
     el.tabIndex = -1;
@@ -297,9 +305,12 @@
       api(msg.action, msg.params).then(function (result) {
         src.postMessage({ type: 'reply', id: msg.id, result: result }, '*');
         if (msg.action === 'records.write') afterWrite(msg.params && msg.params.path);
+        if (msg.action === 'packages.install' || msg.action === 'project.create') afterInstall();
       }, function (err) {
         src.postMessage({ type: 'reply', id: msg.id, error: String(err && err.message || err) }, '*');
       });
+    } else if (msg.type === 'changed' && msg.what === 'packages') {
+      afterInstall();
     } else if (msg.type === 'storage' && typeof msg.key === 'string') {
       // Lens storage (lens.js shtuk.storage): sandboxed frames have none, the shell keeps it.
       var k = 'shtuk.lens.' + (f.lens && f.lens.package) + '.' + msg.key, r = null;
@@ -311,6 +322,22 @@
     }
   });
   function afterWrite(path) { postAll({ type: 'changed', path: path }); refreshTree(); }
+  // An install brings new lenses: read space.info again and redraw only what lists lenses.
+  // Open frames stay; the tree is refreshed in place.
+  var infoSig = '';
+  function afterInstall() {
+    refreshTree();
+    return api('space.info').then(function (next) {
+      var sig = JSON.stringify(next);
+      if (!next || sig === infoSig) return;
+      infoSig = sig;
+      if (!state.ptab && current.P && current.P.lens) state.ptab = current.P.lens.id;
+      info = next;
+      renderSettings();
+      render();
+      postAll({ type: 'changed', what: 'packages' });
+    }).catch(function () {});
+  }
 
   // ---------------------------------------------------------------- URL state
   // ?t=<lens>:<path> (one per tab, lens may be empty) &a=<active index> &s=<lens>:<path> (split)
@@ -334,14 +361,14 @@
     if (state.split && state.focus === 'R') q.set('f', 'R');
     if (state.ptab) q.set('p', state.ptab);
     var s = q.toString();
-    return '/' + (s ? '?' + s.replace(/%2F/g, '/').replace(/%3A/g, ':') : '');
+    return base + (s ? '?' + s.replace(/%2F/g, '/').replace(/%3A/g, ':') : '');
   }
   function commit(push) {
     var url = writeUrl();
     if (url !== location.pathname + location.search) {
       if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
     }
-    try { localStorage.setItem('studio.last', url.slice(1)); } catch (e) {}
+    try { localStorage.setItem(lastKey, url.slice(base.length)); } catch (e) {}
   }
   window.addEventListener('popstate', function () { state = readUrl(location.search); render(); });
 
@@ -506,8 +533,14 @@
   // ---------------------------------------------------------------- right panel
   function renderPanel() {
     var list = panelLenses();
+    var button = $('panel-btn');
+    var open = list.length > 0 && settings.panel;
+    button.hidden = !list.length;
+    button.classList.toggle('on', open);
+    button.setAttribute('aria-expanded', String(open));
+    app.classList.toggle('no-panel', !open);
+    if (!open) { clearSlot('P'); return; }
     var ptabs = $('ptabs');
-    if (!settings.panel) { clearSlot('P'); return; }
     var cur = list.find(function (l) { return l.id === state.ptab; }) || list[0];
     ptabs.textContent = '';
     list.forEach(function (l) {
@@ -518,8 +551,6 @@
       b.addEventListener('click', function () { if (state.ptab === l.id) return; state.ptab = l.id; commit(true); renderPanel(); });
       ptabs.appendChild(b);
     });
-    $('pempty').textContent = cur ? '' : 'Нет панелей';
-    if (!cur) { clearSlot('P'); return; }
     var v = focusedView();
     show('P', ensureFrame(cur, v ? v.path : '/', 'P'));
     postFocus();
@@ -593,78 +624,105 @@
     tree = list;
     byPath = new Map(list.map(function (p) { return [p.path, p]; }));
   }
-  function visibleRows() {
-    // Pages under a Collection's folder are reached through the collection, not listed.
-    var colls = tree.filter(function (p) { return p.type === 'Collection'; }).map(function (p) { return p.path.replace(/\.md$/, '/'); });
-    var nodes = new Map(), top = [];
-    function node(key, n) { if (!nodes.has(key)) nodes.set(key, n); return nodes.get(key); }
-    tree.forEach(function (p) {
-      if (colls.some(function (c) { return p.path.indexOf(c) === 0; })) return;
-      var n = node(p.path, { key: p.path, page: p, children: [] });
-      n.page = p;
-      var dir = p.path.slice(0, p.path.lastIndexOf('/'));
-      var parent = dir ? (byPath.get(dir + '.md') ? node(dir + '.md', { key: dir + '.md', page: byPath.get(dir + '.md'), children: [] }) : null) : null;
-      if (parent && parent !== n) parent.children.push(n); else if (!dir || !parent) top.push(n);
-    });
-    var rows = [];
-    (function walk(list, depth) {
-      list.forEach(function (n) {
-        rows.push({ n: n, depth: depth });
-        if (n.children.length && !collapsed.has(n.key)) walk(n.children, depth + 1);
-      });
-    })(top.filter(function (n, i) { return top.indexOf(n) === i; }), 0);
-    return rows;
+  function sideLabel(row, node) {
+    var ic = document.createElement('span');
+    ic.className = 'ic';
+    ic.textContent = node.page && node.page.icon || '';
+    ic.setAttribute('aria-hidden', 'true');
+    var t = document.createElement('span');
+    t.className = 't';
+    t.textContent = node.title;
+    row.appendChild(ic);
+    row.appendChild(t);
+  }
+  function sideLink(node) {
+    var a = document.createElement('a');
+    a.className = 'st-row';
+    a.href = base + '?t=' + encodeURIComponent(':' + node.page.path);
+    a.dataset.path = node.page.path;
+    sideLabel(a, node);
+    return a;
   }
   function renderSide() {
     side.textContent = '';
-    var sec = document.createElement('div'); sec.className = 'st-sec'; sec.textContent = 'Страницы';
+    var locale = root.lang || 'ru';
+    var russian = locale.toLowerCase().startsWith('ru');
+    var sec = document.createElement('div');
+    sec.className = 'st-sec';
+    sec.textContent = russian ? 'Страницы' : 'Pages';
     side.appendChild(sec);
-    visibleRows().forEach(function (r) {
-      var p = r.n.page;
-      var a = document.createElement('a');
-      a.className = 'st-row';
-      a.href = '/?t=:' + p.path;
-      a.dataset.path = p.path;
-      a.style.paddingLeft = (6 + r.depth * 24) + 'px';
+
+    function appendNode(parent, node, depth) {
+      var inset = (6 + depth * 24) + 'px';
+      if (!node.children.length) {
+        var link = sideLink(node);
+        link.style.paddingLeft = (28 + depth * 24) + 'px';
+        parent.appendChild(link);
+        return;
+      }
+      var branch = document.createElement('div');
+      branch.className = 'st-branch';
+      branch.style.paddingLeft = inset;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'lx-btn st-fold' + (node.page ? ' icon' : ' st-row');
       var car = document.createElement('span');
-      car.className = 'car' + (r.n.children.length && !collapsed.has(r.n.key) ? ' open' : '');
-      car.textContent = r.n.children.length ? '▸' : '';
-      var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = p.icon || '';
-      var t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
-      a.appendChild(car); a.appendChild(ic); a.appendChild(t);
-      side.appendChild(a);
-    });
+      car.className = 'car';
+      car.textContent = '▸';
+      car.setAttribute('aria-hidden', 'true');
+      button.appendChild(car);
+      if (node.page) button.setAttribute('aria-label', node.title);
+      else sideLabel(button, node);
+      branch.appendChild(button);
+      if (node.page) branch.appendChild(sideLink(node));
+      parent.appendChild(branch);
+
+      var children = document.createElement('div');
+      var collapsed = !!node.collapsed !== toggledGroups.has(node.key);
+      function showChildren() {
+        children.hidden = collapsed;
+        button.setAttribute('aria-expanded', String(!collapsed));
+        if (!collapsed && !children.firstChild) {
+          node.children.forEach(function (child) { appendNode(children, child, depth + 1); });
+        }
+      }
+      button.addEventListener('click', function () {
+        collapsed = !collapsed;
+        if (collapsed === !!node.collapsed) toggledGroups.delete(node.key);
+        else toggledGroups.add(node.key);
+        try { localStorage.setItem(groupKey, JSON.stringify(Array.from(toggledGroups))); } catch (e) {}
+        showChildren();
+        markActive();
+      });
+      showChildren();
+      parent.appendChild(children);
+    }
+    groupSidebar(tree, locale).forEach(function (node) { appendNode(side, node, 0); });
     markActive();
   }
   function markActive() {
     var paths = new Set(state.tabs.map(function (v) { return v.path; }));
     var v = focusedView();
-    side.querySelectorAll('.st-row').forEach(function (el) {
+    side.querySelectorAll('.st-row[data-path]').forEach(function (el) {
       el.classList.toggle('on', !!v && el.dataset.path === v.path);
       el.classList.toggle('open', paths.has(el.dataset.path));
     });
   }
   side.addEventListener('click', function (e) {
-    var a = e.target.closest('.st-row');
+    var a = e.target.closest('.st-row[data-path]');
     if (!a) return;
     e.preventDefault();
-    if (e.target.classList.contains('car') && e.target.textContent) {
-      var k = a.dataset.path;
-      if (collapsed.has(k)) collapsed.delete(k); else collapsed.add(k);
-      renderSide();
-      return;
-    }
     open(a.dataset.path, e.altKey ? 'split' : (e.metaKey || e.ctrlKey) ? 'tab' : 'here');
   });
   side.addEventListener('auxclick', function (e) {
-    var a = e.target.closest('.st-row');
+    var a = e.target.closest('.st-row[data-path]');
     if (!a || e.button !== 1) return;
     e.preventDefault();
     open(a.dataset.path, 'tab');
   });
   var hoverTimer = 0;
   side.addEventListener('mouseover', function (e) {
-    var a = e.target.closest('.st-row');
+    var a = e.target.closest('.st-row[data-path]');
     clearTimeout(hoverTimer);
     if (!a) return;
     hoverTimer = setTimeout(function () {
@@ -688,15 +746,16 @@
 
   // ---------------------------------------------------------------- boot
   function defaultPath() {
-    var home = tree.find(function (p) { return /\/(index|home|README)\.md$/i.test(p.path); }) || tree[0];
+    var home = byPath.get('/index.md') || tree.find(function (p) { return /\/(index|home|README)\.md$/i.test(p.path); }) || tree[0];
     return home ? home.path : null;
   }
   Promise.all([
     api('space.info'),
     api('tree'),
-    fetch('/_pkg/layout-studio/package.md').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+    fetch(base + '_pkg/layout-studio/package.md').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
   ]).then(function (res) {
     info = res[0] || info;
+    infoSig = JSON.stringify(res[0]);
     treeSig = JSON.stringify(res[1] || []);
     setTree(res[1] || []);
     loadSettings(parseSettings(res[2]));
@@ -705,7 +764,7 @@
     var s = readUrl(location.search);
     if (!s.tabs.length) {
       var last = null;
-      try { last = localStorage.getItem('studio.last'); } catch (e) {}
+      try { last = localStorage.getItem(lastKey); } catch (e) {}
       if (last) s = readUrl(last);
     }
     if (!s.tabs.length) { var d = defaultPath(); if (d) s.tabs = [{ path: d, lens: '' }]; }

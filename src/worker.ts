@@ -74,8 +74,8 @@ const loginPage = `<!doctype html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in</title>
-<link rel="stylesheet" href="/_kit/kit.css">
-<link rel="stylesheet" href="/_kit/skins/calm.css">
+<link rel="stylesheet" href="/_kit/components.css">
+<link rel="stylesheet" href="/_kit/style.css">
 </head>
 <body><main class="kx-page">
 <h1>Sign in</h1>
@@ -134,6 +134,9 @@ export default {
         return new Response(null, { status: 404 });
       }
       if (segments[0] === '_pkg' && (segments.length < 3 || !/^[A-Za-z0-9][\w.-]*$/.test(segments[1]))) {
+        return new Response(null, { status: 404 });
+      }
+      if (segments[0] === '_pkg' && segments[1] === 'gallery' && ['_registry.json', '_packages.lock'].includes(segments[2])) {
         return new Response(null, { status: 404 });
       }
       const { layout } = JSON.parse(env.SPACE_INFO);

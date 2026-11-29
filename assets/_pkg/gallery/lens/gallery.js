@@ -13,6 +13,7 @@ function card(pkg) {
   const input = field.querySelector("input");
   const button = node.querySelector("button");
   const cancel = node.querySelector(".cancel");
+  const redeploy = node.querySelector(".redeploy");
   const feedback = node.querySelector(".feedback");
   const blueprint = pkg.kind === "blueprint";
   title.textContent = pkg.title;
@@ -21,11 +22,13 @@ function card(pkg) {
   icon.style.maskImage = `url("${pkg.icon || "../icon.svg"}")`;
   node.querySelector(".kind").textContent = blueprint ? "Шаблон проекта" : "Пакет";
   button.textContent = blueprint ? "Создать проект" : "Установить";
-  function mark(isInstalled) {
+  function mark(isInstalled, command) {
     installed.hidden = !isInstalled;
-    button.hidden = isInstalled && !blueprint;
+    redeploy.hidden = command === undefined;
+    redeploy.querySelector("code").textContent = command ?? "";
+    button.hidden = !redeploy.hidden || (isInstalled && !blueprint);
   }
-  mark(pkg.installed);
+  mark(pkg.installed, pkg.redeploy);
   marks.set(pkg.id, mark);
   input.value = `/${pkg.id.replace(/^blueprint-/, "")}/`;
   input.onkeydown = (event) => {
@@ -54,7 +57,7 @@ function card(pkg) {
       if (!blueprint) mark(true);
       for (const id of result.installed) marks.get(id)?.(true);
       feedback.textContent = blueprint ? "Проект создан." : "";
-      if (result.path) shtuk.open(result.path);
+      if (blueprint && result.path) shtuk.open(result.path);
     } catch (error) {
       feedback.textContent = error.message;
     } finally {
@@ -68,7 +71,7 @@ async function draw() {
   try {
     const packages = await shtuk.call("gallery.list");
     if (!marks.size) gallery.replaceChildren(...packages.map(card));
-    else for (const pkg of packages) marks.get(pkg.id)?.(pkg.installed);
+    else for (const pkg of packages) marks.get(pkg.id)?.(pkg.installed, pkg.redeploy);
     status.textContent = packages.length ? "" : "В галерее пока нет пакетов.";
   } catch (error) {
     status.textContent = error.message;

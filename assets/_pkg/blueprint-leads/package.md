@@ -2,7 +2,7 @@
 type: Package
 id: blueprint-leads
 version: 0.1.0
-title: "Blueprint: leads"
+title: "Заявки"
 icon: icon.svg
 description: "Пространство для малого бизнеса, где видно каждую заявку и дату следующего шага."
 includes:

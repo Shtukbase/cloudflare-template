@@ -14,37 +14,7 @@ export function packageFiles(pkg, names, yaml) {
 const map = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const digest = async (text) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))), (byte) => byte.toString(16).padStart(2, "0")).join("");
-function assetHost(store) {
-  const assets = store.env?.ASSETS;
-  if (!assets)
-    return;
-  const read = (path) => assets.fetch("https://assets.internal" + path);
-  let registry;
-  let lock;
-  return {
-    async registry() {
-      if (registry)
-        return registry;
-      const response = await read("/_registry.json");
-      if (response.status === 404)
-        return { packages: [] };
-      if (!response.ok)
-        throw new Fail("Cannot load the package registry");
-      return registry = await response.json();
-    },
-    async seed(path) {
-      if (path === packageLock)
-        return lock ??= read("/_packages.lock").then((response) => response.ok ? response.text() : null);
-      if (!path.startsWith(packageRoot + "/"))
-        return null;
-      const relative = path.slice(packageRoot.length + 1).split("/").map(encodeURIComponent).join("/");
-      const response = await read("/_pkg/" + relative);
-      return response.ok ? response.text() : null;
-    }
-  };
-}
-export function packageApi(store, yaml, info, host) {
-  const options = host ?? assetHost(store);
+export function packageApi(store, yaml, info, options) {
   async function localOrSeed(path) {
     return await store.get(path) ?? await options?.seed?.(path) ?? null;
   }
@@ -99,11 +69,16 @@ export function packageApi(store, yaml, info, host) {
     if (!options)
       return [];
     const [registry, state] = await Promise.all([options.registry(), lock()]);
-    return registry.packages.map(({ files, icon, ...card }) => ({
-      ...card,
-      installed: Object.hasOwn(state.packages, card.id),
-      icon: icon && files[icon] ? `data:image/svg+xml,${encodeURIComponent(files[icon])}` : null
-    }));
+    return registry.packages.map(({ files, icon, ...card }) => {
+      const installed = Object.hasOwn(state.packages, card.id);
+      const redeploy = !files && (!installed || card.kind === "blueprint");
+      return {
+        ...card,
+        installed,
+        icon: icon && files?.[icon] ? `data:image/svg+xml,${encodeURIComponent(files[icon])}` : null,
+        ...redeploy && { redeploy: redeployCommand(registry, card.id) ?? "" }
+      };
+    });
   }
   async function facts() {
     for (const rel of LIST_PAGES) {
@@ -123,16 +98,27 @@ export function packageApi(store, yaml, info, host) {
     const [registry, state, spaceFacts] = await Promise.all([options.registry(), lock(), facts()]);
     const catalog = new Map(registry.packages.map((entry) => [entry.id, entry]));
     const entry = catalog.get(id);
-    if (!entry)
+    if (!entry) {
+      if (!project && Object.hasOwn(state.packages, id))
+        return { path: null, installed: [] };
       throw new Fail(`Package not in the registry: ${id}`);
+    }
     if (project ? entry.kind !== "blueprint" : entry.kind === "blueprint") {
       throw new Fail(project ? `${id} is not a blueprint` : `Use project.create for blueprint ${id}`);
     }
+    if (!project && !entry.files && Object.hasOwn(state.packages, id))
+      return { path: null, installed: [] };
+    const unavailable = (key) => {
+      const command = redeployCommand(registry, id);
+      return new Fail(`${key} needs a redeploy.${command ? ` Run: ${command}` : ""}`);
+    };
     const loaded = new Map;
     function load(data) {
       const old = loaded.get(data.id);
       if (old)
         return old;
+      if (!data.files)
+        throw unavailable(data.id);
       const files = new Map(Object.entries(data.files));
       for (const [path, text] of files) {
         if (!isSpacePath("/" + path) || typeof text !== "string")
@@ -154,6 +140,8 @@ export function packageApi(store, yaml, info, host) {
     }
     const { order } = resolve([{ id, range: project ? root.version : "*", by: "request" }], (key) => {
       const item = catalog.get(key);
+      if (item && !item.files && installedVersions[key] === item.version)
+        return [];
       return item ? [{ version: item.version, yanked: false, load: () => load(item) }] : [];
     }, answers, installedVersions);
     const owners = new Map(Object.entries(state.packages).flatMap(([key, value]) => Object.keys(value.pages ?? {}).map((path) => ["/" + path, key])));
@@ -235,6 +223,12 @@ export function packageApi(store, yaml, info, host) {
     return { path, installed: installedIds };
   }
   return { installed, spaceInfo, gallery, install };
+}
+function redeployCommand(registry, id) {
+  const command = registry.redeploy;
+  if (!command || !isId(id))
+    return;
+  return command.includes("{id}") ? command.replaceAll("{id}", id) : `${command} ${id}`;
 }
 function folder(at) {
   if (at === "/")
