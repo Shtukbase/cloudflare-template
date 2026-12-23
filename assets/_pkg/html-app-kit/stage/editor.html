@@ -1,0 +1,28 @@
+<!--
+---
+type: Stand
+title: "An editor on a stage"
+icon: "🎭"
+description: "One editor of contract-editor alone on a page, for the suite: it opens the text it is told to and keeps what the editor says."
+lensKind: design-stand
+design: style-workspace
+components: [shtukbase-ui-html]
+---
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>An editor on a stage</title>
+  <link rel="stylesheet" href="../../style-workspace/style.css" data-kit="style.css">
+  <link rel="stylesheet" href="../../shtukbase-ui-html/ui.css" data-kit="components.css">
+  <link rel="stylesheet" href="../../contract-editor/runtime/editor.css">
+  <script src="../../contract-editor/runtime/editor.js"></script>
+</head>
+<body>
+  <button id="before" type="button">Before</button>
+  <main id="stage"></main>
+  <script src="editor.js"></script>
+</body>
+</html>

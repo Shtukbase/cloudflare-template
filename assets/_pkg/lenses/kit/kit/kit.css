@@ -1,0 +1,969 @@
+/* The own part of the Shtukbase lens kit: side panel, layers, canvas, regions, arrows, record, lens views,
+ * filters, lanes, style switcher. The common style (base, header, chips, card, markdown, board,
+ * gallery) and the values of the variables (skins) live in the kit-style package. The build puts into lib/kit.css:
+ * the skin "Kit", the kit-style style, this file, the other skins, in this order. */
+
+/* Ordinary links between lenses use the browser's same-origin document transition. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .shell[data-sidebar="open"] > .shell-sidebar { view-transition-name: lens-sidebar; }
+
+  ::view-transition-group(root),
+  ::view-transition-group(lens-sidebar) { animation-duration: 160ms; }
+
+  ::view-transition-old(lens-sidebar) { animation: none; opacity: 0; }
+  ::view-transition-new(lens-sidebar) { animation: none; }
+}
+
+/* An icon that is an SVG file (the package "Page icons"): as large as an emoji next to it would be. */
+img.lx-glyph { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; object-fit: contain; }
+
+/* ---------- the frame ---------- */
+/* The frame of the page (sidebar, panels, sections, buttons, selects, the segmented choice, the canvas controls) is the
+   component library's lens shell; the build puts the library's ui.css (or kit/shell.css when there is none) after this file. */
+/* option rows (layer): a name, a number, a key, a check mark on the selected one */
+.lx-opts { display: flex; flex-direction: column; margin: 0 -6px 4px; }
+.lx-opt { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px; border: 0; border-radius: 6px; background: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); text-align: left; }
+.lx-opt:hover { background: var(--wash); }
+.lx-opt .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-opt .n { font-size: 12px; color: var(--lx-muted); font-variant-numeric: tabular-nums; }
+.lx-opt .k { font-family: var(--mono); font-size: 10.5px; color: var(--faint); width: 16px; height: 16px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; }
+.lx-opt > .lx-ico { width: 14px; color: var(--lx-accent); visibility: hidden; }
+.lx-opt.on { background: var(--accent-soft); }
+.lx-opt.on .t { font-weight: 500; }
+.lx-opt.on > .lx-ico { visibility: visible; }
+.lx-laybody { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+.lx-md.small { font-size: 13px; line-height: 1.55; }
+.lx-md.small h1, .lx-md.small h2 { font-size: 14px; } .lx-md.small h3, .lx-md.small h4 { font-size: 13px; }
+.lx-md.small .lx-props { grid-template-columns: 1fr; }
+.lx-hint { padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; }
+.lx-stat { display: flex; justify-content: space-between; gap: 8px; color: var(--lx-muted); padding: 2px 0; }
+.lx-stat b { color: var(--ink); font-weight: 500; }
+.lx-legend { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px; margin: 0 -6px; border-radius: 6px; cursor: pointer; user-select: none; color: var(--ink); }
+.lx-legend:hover { background: var(--wash); }
+.lx-legend i { width: 18px; height: 0; border-top: 2px solid var(--ec); flex-shrink: 0; }
+.lx-legend i.dash { border-top-style: dashed; }
+.lx-legend .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-legend .n { color: var(--faint); font-size: 12px; }
+.lx-legend.off { color: var(--faint); }
+.lx-legend.off i { opacity: .35; }
+.lx-legend.off .t { text-decoration: line-through; }
+
+/* ---------- canvas zoom ---------- */
+.lx-zoom.scaled { margin: 0 auto; }
+.lx-zoom.scaled > * { transform-origin: 0 0; }
+/* free canvas movement: a --pan margin on all sides, an empty place can be dragged */
+.lx-main.lx-pan { cursor: grab; }
+.lx-main.lx-pan > :first-child { margin-top: var(--pan); }
+.lx-main.lx-pan > :not(.lx-pan-extent):not(.lx-statbar) { position: relative; left: var(--pan); }
+.lx-main.lx-pan > .lx-statbar { margin-left: var(--pan); margin-right: calc(-1 * var(--pan)); }
+.lx-main.lx-pan .lx-card { cursor: pointer; }
+.lx-main.lx-pan .lx-list, .lx-main.lx-pan .lx-statbar { cursor: auto; }
+.lx-main.lx-pan.panning, .lx-main.lx-pan.panning * { cursor: grabbing; user-select: none; }
+.lx-pan-extent { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* ---------- regions (like the columns of Shtukbase boards) ---------- */
+.lx-region { background: var(--ct, var(--ct-default)); border-radius: 10px; padding: 8px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lx-region > .rh { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; min-height: 24px; }
+.lx-region > .rh b { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 13px; font-weight: 500;
+  background: var(--cb, var(--cb-default)); color: var(--cf, var(--cf-default)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lx-region > .rh .n { color: var(--lx-muted); font-size: 13px; }
+.lx-region > .rhint { color: var(--lx-muted); font-size: 12px; line-height: 1.4; padding: 0 4px 2px; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lx-region > .rhint.full { display: block; overflow: visible; }
+.lx-region > .rhint.can-open { cursor: pointer; }
+.lx-region > .rhint.can-open:hover { color: var(--ink); }
+/* no "sausages": a region or card stretched by the generator to the whole width is not wider than --block-max */
+.lx-canvas .lx-region:not(.lx-frame), .lx-canvas .lx-card { max-width: var(--block-max); }
+/* hug: true - the region is as wide as its content, in the middle of its grid cell */
+.lx-canvas .lx-region.lx-hug { justify-self: center; width: max-content; }
+.lx-canvas .lx-card .ttl, .lx-canvas .lx-card .sub { overflow-wrap: anywhere; }
+.lx-region .grp { font-size: 12px; color: var(--lx-muted); margin: 4px 4px -2px; font-weight: 500; }
+.lx-cards { display: grid; gap: 6px; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); }
+
+/* ---------- arrows ---------- */
+.lx-edges { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
+.lx-edges path.e { fill: none; stroke: var(--ec, var(--faint)); stroke-width: 1.4; opacity: .38; transition: opacity .15s, stroke-width .15s; }
+.lx-edges path.e.dash { stroke-dasharray: 5 4; }
+.lx-edges.focus path.e { opacity: .05; }
+.lx-edges.focus path.e.hl { opacity: 1; stroke-width: 2.2; }
+.lx-edges text { font-size: 11px; font-weight: 500; fill: var(--ec); paint-order: stroke; stroke: var(--canvas); stroke-width: 3px; }
+/* captions are a layer of their own over the arrows and cards, on a plate in the canvas color */
+.lx-edges.lx-elabels { z-index: 3; }
+/* A card in focus: its arrows go over the cards, so a highlighted arrow is never hidden under a card. */
+.lx-edges.focus { z-index: 4; }
+.lx-edges.lx-elabels.focus { z-index: 5; }
+.lx-edges .lbl { opacity: 0; transition: opacity .15s; }
+.lx-edges .lbl rect { fill: var(--canvas); fill-opacity: .9; }
+.lx-edges.focus .lbl.hl { opacity: 1; }
+.lx-canvas > .lx-region, .lx-canvas .lx-card { z-index: 2; }
+/* canvas: arrows (z 1) over the regions, under the cards (z 2); captions (z 3) over everything */
+.lx-canvas .lx-region, .lx-canvas > .lx-region, .lx-canvas .lx-stack { z-index: auto; }
+
+/* ---------- the record page (as in Shtukbase) ---------- */
+/* A record: as in Shtukbase, on the side over the lens, in the center over the dimming or a pinned panel */
+.lx-reader { position: fixed; top: 0; right: 0; bottom: 0; width: 720px; max-width: calc(100vw - 40px); background: var(--bg); box-shadow: var(--shadow-peek);
+  z-index: 30; display: flex; flex-direction: column; transform: translateX(102%); visibility: hidden; transition: transform .18s ease, visibility 0s .18s; }
+.lx-reader.open { transform: none; visibility: visible; transition: transform .18s ease; }
+.lx-reader.m-center { top: 50%; left: 50%; right: auto; bottom: auto; width: min(960px, calc(100vw - 48px)); max-width: none; height: min(800px, calc(100vh - 48px));
+  border-radius: 12px; overflow: hidden; box-shadow: 0 16px 40px rgba(15,15,15,.18), 0 0 1px rgba(15,15,15,.1);
+  transform: translate(-50%, -48%) scale(.98); opacity: 0; transition: opacity .14s, transform .14s, visibility 0s .14s; }
+.lx-reader.m-center.open { transform: translate(-50%, -50%); opacity: 1; transition: opacity .14s, transform .14s; }
+.lx-reader.m-panel { position: relative; top: auto; right: auto; bottom: auto; max-width: 75vw; transform: none; transition: none; visibility: visible;
+  box-shadow: none; border-left: 1px solid var(--line); z-index: 6; display: none; flex-shrink: 0; }
+.lx-reader.m-panel.open { display: flex; }
+.lx-dim { position: fixed; inset: 0; background: rgba(15,15,15,.2); z-index: 29; opacity: 0; pointer-events: none; transition: opacity .14s; }
+.lx-dim.on { opacity: 1; pointer-events: auto; }
+.lx-reader .rgrip { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 3; }
+.lx-reader .rgrip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: var(--lx-accent); opacity: 0; transition: opacity .12s; }
+.lx-reader .rgrip:hover::after, .lx-reader .rgrip.drag::after { opacity: .7; }
+.lx-reader.m-center .rgrip, .lx-reader.m-center .rclose-side, .lx-reader:not(.m-center):not(.m-card) .rclose-x, .lx-reader:not(.has-back) .rback,
+.lx-reader.m-card .rgrip, .lx-reader.m-card .rclose-side { display: none; }
+/* "Card": a small window next to what was clicked, without dimming; the size is dragged by the bottom right corner */
+.lx-reader.m-card { top: 0; left: 0; right: auto; bottom: auto; max-width: none; border-radius: var(--radius-lg); overflow: hidden; resize: both;
+  min-width: 300px; min-height: 96px; box-shadow: var(--shadow-lift); transform: scale(.97); transform-origin: top left; opacity: 0;
+  transition: opacity .12s, transform .12s, visibility 0s .12s; }
+.lx-reader.m-card.open { transform: none; opacity: 1; transition: opacity .12s, transform .12s; }
+.lx-reader.m-card .rbar { height: 36px; padding: 0 4px 0 6px; cursor: move; user-select: none; pointer-events: auto; }
+html.lx-moving, html.lx-moving * { cursor: move !important; user-select: none !important; }
+.lx-reader.m-card.pin-board { position: absolute; z-index: 20; }
+.lx-reader:not(.m-card) .rpin { display: none; }
+.lx-reader.m-card .rbody { padding: 14px 20px 12px; }
+.lx-reader.m-card .lx-page h1.pt { font-size: 18px; line-height: 26px; }
+.lx-reader.m-card .lx-page .pic { font-size: 20px; line-height: 26px; }
+.lx-reader.m-card .lx-props { grid-template-columns: 110px minmax(0,1fr); }
+html.lx-resizing, html.lx-resizing * { cursor: col-resize !important; user-select: none !important; }
+.lx-reader .rbar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 8px; color: var(--lx-muted); pointer-events: none; }
+/* the card buttons appear on hover (and on keyboard entry); on a screen without a mouse they are always visible */
+.lx-reader .rbar .button { pointer-events: auto; opacity: 0; transition: opacity .12s; }
+.lx-reader:hover .rbar .button, .lx-reader .rbar:focus-within .button { opacity: 1; }
+@media (hover: none) { .lx-reader .rbar .button { opacity: 1; } }
+.lx-reader .rname { flex: 1; min-width: 0; }
+/* a record on the whole window: over the lens, the text in a column in the middle */
+.lx-reader.m-full { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; border-radius: 0; transform: none !important; resize: none; z-index: 40; }
+.lx-reader.m-full .rbody { padding: 44px max(32px, calc((100% - 760px) / 2)) 80px; }
+.lx-reader.m-full .rgrip, .lx-reader.m-full .rpin { display: none; }
+.lx-reader.m-full .rbar { cursor: default; }
+.lx-reader .rbody { overflow: auto; padding: 22px 32px 48px; flex: 1; }
+.lx-reader.m-center .rbody { padding: 28px max(48px, calc((100% - 708px) / 2)) 60px; }
+.lx-menu { position: fixed; z-index: 40; min-width: 220px; padding: 4px; background: var(--bg); border-radius: 10px; font-size: 14px;
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(15,15,15,.12); }
+.lx-menu .mh { padding: 6px 8px 4px; font-size: 12px; color: var(--lx-muted); }
+.lx-menu button { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border: 0; background: none; border-radius: 6px;
+  font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.lx-menu button:hover { background: var(--wash); }
+.lx-menu button .lx-ico { color: var(--lx-muted); }
+.lx-menu .ck { margin-left: auto; display: inline-flex; }
+/* the record look in the same menu: a title of the section, rows of two choices each (a name on the left, the choices on the right) */
+.lx-menu .mh.ms { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--line); }
+.lx-menu .mrow { display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 2px 6px 2px 8px; }
+.lx-menu .ml { flex: 1; min-width: 0; white-space: nowrap; }
+.lx-menu .mseg { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border-radius: 7px; background: var(--wash); }
+.lx-menu .mrow > .mseg:first-child { flex: 1; }
+.lx-menu .mseg button { flex: 1; justify-content: center; width: auto; height: 24px; padding: 0 10px; border-radius: 5px; font-size: 13px; color: var(--lx-muted); }
+.lx-menu .mseg button:hover { background: none; color: var(--ink); }
+.lx-menu .mseg button[aria-checked="true"] { background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+/* the style choice in the header: an icon and the name of the style */
+/* a record: the icon and the name in one line, under them the main fields side by side, the other fields under "Details" */
+.lx-page .ph { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; }
+.lx-page .pic { font-size: 24px; line-height: 30px; flex-shrink: 0; }
+.lx-page h1.pt { font-size: 22px; line-height: 30px; margin: 0; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.lx-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.lx-fold { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 5px; border: 0; border-radius: 6px; background: none; color: var(--lx-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.lx-fold:hover, .lx-fold[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
+.lx-fold svg { width: 14px; height: 14px; transition: transform .12s; }
+/* the expand icons appear on hovering a record; an expanded icon is always visible, on a screen without a mouse both are */
+.lx-fold { opacity: 0; transition: opacity .12s; }
+.lx-page:hover .lx-fold, .lx-fold[aria-expanded="true"], .lx-fold:focus-visible { opacity: 1; }
+@media (hover: none) { .lx-fold { opacity: 1; } }
+.lx-fold.more svg { transform: rotate(90deg); }
+.lx-fold.more[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.lx-folds > [hidden] { display: none; }
+.lx-props { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2px 10px; margin: 0 0 14px; font-size: 13px; }
+.lx-props .k { color: var(--lx-muted); padding: 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-props .v { padding: 3px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.lx-props .v.more { color: var(--lx-muted); }
+.lx-back { margin: 0 0 14px; }
+.lx-page > .lx-back { margin-top: 22px; }
+.lx-back h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--lx-muted); margin: 0 0 8px; }
+.lx-back .bf { color: var(--lx-muted); font-size: 12px; margin: 10px 0 4px; }
+.lx-back .bl { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---------- common grids ---------- */
+
+@media (max-width: 760px) {
+  .lx-reader .rbody, .lx-reader.m-center .rbody { padding: 18px; } .lx-props { grid-template-columns: 110px minmax(0,1fr); }
+}
+@media print { .shell-sidebar, .shell-left, .shell-right, .shell-trigger, .lx-reader, .layout-canvas-controls { display: none; } .lx-main { overflow: visible; } }
+
+/* ---------- the record looks: "page" (rd-page) and "compact" (rd-compact, the rules above) ---------- */
+/* The reader carries the look and its two refinements as classes: rd-page | rd-compact, rd-fields-list | rd-fields-row,
+   rd-text-column | rd-text-full. The list of fields works on any wrapper of Lens.pageOf (the class rd-fields-list);
+   the page look belongs to the reader. */
+/* a fact is a name and a value: the row form shows the values side by side, the unfold icons in the same row */
+.lx-facts .fact, .lx-facts .fact > .v, .lx-facts .lx-foldrow { display: contents; }
+.lx-facts .fact > .k, .lx-fold .t, .lx-reader .rtop { display: none; }
+/* compact: the buttons appear over the first line of the title, so that line stops before them */
+.lx-reader.rd-compact .lx-page h1.pt::before { content: ""; float: right; width: var(--rbar-room, 0px); height: 1.1em; }
+.lx-reader.rd-compact.m-full .lx-page h1.pt::before, .lx-reader.rd-compact .rname > * { display: none; }
+/* compact with the text in a column: in a panel wider than the column the record stands in the middle (Center and the whole
+   window already keep a column by their padding) */
+.lx-reader.rd-compact.rd-text-column .lx-page { max-width: 720px; margin: 0 auto; }
+
+/* the fields as a list: the name on the left, the value on the right; under the list the unfold buttons with words */
+.rd-fields-list .lx-facts { display: grid; grid-template-columns: minmax(84px, min(140px, 32%)) minmax(0, 1fr); gap: 0 12px; align-items: start; margin: 0 0 6px; }
+.rd-fields-list .lx-facts .fact > .k { display: block; padding: 5px 0; font-size: 13px; line-height: 20px; color: var(--lx-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-fields-list .lx-facts .fact > .v { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; min-height: 30px; padding: 5px 0; }
+.rd-fields-list .lx-facts .lx-foldrow { display: flex; flex-wrap: wrap; gap: 2px 4px; grid-column: 1 / -1; margin: 4px 0 0 -6px; }
+.rd-fields-list .lx-facts .lx-foldrow:empty { display: none; }
+.rd-fields-list .lx-fold { opacity: 1; height: 26px; padding: 0 8px 0 6px; gap: 5px; font-size: 13px; }
+.rd-fields-list .lx-fold .t { display: inline; }
+.rd-fields-list .lx-fold .n { color: var(--faint); }
+.lx-reader.rd-fields-list .lx-props, .rd-fields-list .lx-props { grid-template-columns: minmax(84px, min(140px, 32%)) minmax(0, 1fr); gap: 0 12px; margin: 2px 0 8px; }
+.rd-fields-list .lx-props .k { padding: 5px 0; line-height: 20px; }
+.rd-fields-list .lx-props .v { min-height: 30px; padding: 5px 0; }
+
+/* the page look: the reader is a sheet (the edge and the shadow of a raised sheet, rounded corners, a margin to the window
+   edge). On top a row with the collection of the record and the buttons, always visible; it lies on the sheet's own
+   background, with no strip of another color and no line, until the text scrolls under it */
+.lx-reader.rd-page { --rd-bar: 44px; }
+.lx-reader.rd-page.m-side, .shell-main > .lx-reader.rd-page.m-panel, .lx-reader.rd-page.m-panel { top: 12px; right: 12px; bottom: 12px; max-width: calc(100vw - 24px);
+  border: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lift); }
+.lx-reader.rd-page.m-side:not(.open) { transform: translateX(calc(100% + 24px)); }
+/* the frame gives its children the whole height; a sheet with a margin takes what is left between the margins */
+.shell-main > .lx-reader.rd-page.m-panel { height: auto; }
+.lx-reader.rd-page.m-card { --rd-bar: 36px; }
+.lx-reader.rd-page.m-full { border-radius: 0; box-shadow: none; }
+.lx-reader.rd-page .rgrip { left: 0; width: 6px; }
+.lx-reader.rd-page .rgrip::after { left: 0; }
+.lx-reader.rd-page .rbar { height: var(--rd-bar); padding: 0 8px 0 14px; transition: background-color .12s, box-shadow .12s; }
+.lx-reader.rd-page .rbar.on { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.lx-reader.rd-page .rbar .button { opacity: 1; }
+.lx-reader.rd-page .rbar .rback { order: -1; margin: 0 4px 0 -6px; }
+.lx-reader.rd-page .rname { display: flex; align-items: center; font-size: 13px; line-height: 20px; color: var(--lx-muted); pointer-events: auto; }
+.lx-reader.rd-page .rname > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-reader.rd-page .rname .lx-ref { color: inherit; margin-left: -4px; }
+.lx-reader.rd-page .rname .lx-ref .t { text-decoration: none; }
+.lx-reader.rd-page .rname .lx-ref:hover { color: var(--ink); }
+/* the sizes follow the width of the panel: the icon, the title and the side padding shrink in a narrow one */
+.lx-reader.rd-page .rbody { padding: 0; }
+.lx-reader.rd-page .rbody > * { --rd-ic: 52px; --rd-pad: 32px; --rd-title: 28px; --rd-top: 24px; }
+@supports (width: 1cqi) {
+  .lx-reader.rd-page .rbody { container-type: inline-size; }
+  .lx-reader.rd-page .rbody > * { --rd-ic: clamp(40px, 9cqi, 60px); --rd-pad: clamp(20px, 8cqi, 64px); --rd-title: clamp(22px, 5cqi, 32px); --rd-top: clamp(10px, 4cqi, 32px); }
+}
+/* the room under the row of buttons: the row lies over the scrolling text, so the record starts below it */
+.lx-reader.rd-page .rtop { display: block; height: calc(var(--rd-bar) + var(--rd-top)); }
+.lx-reader.rd-page.m-card .rtop { height: calc(var(--rd-bar) + 4px); }
+/* the record as a page: a column in the middle, the icon on its own line, under it the title, the fields, a line, the text */
+.lx-reader.rd-page .lx-page { max-width: calc(720px + 2 * var(--rd-pad)); margin: 0 auto; padding: 0 var(--rd-pad) 72px; }
+.lx-reader.rd-page.rd-text-full .lx-page { max-width: none; }
+.lx-reader.rd-page.m-card .lx-page { padding-bottom: 22px; }
+.lx-reader.rd-page .lx-page .ph { flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 0 14px; }
+.lx-reader.rd-page .lx-page .pic { display: block; font-size: var(--rd-ic); line-height: 1; }
+.lx-reader.rd-page .lx-page .pic:empty { display: none; }
+.lx-reader.rd-page .lx-page h1.pt { font-size: var(--rd-title); line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; text-wrap: pretty; }
+/* the top row already names the collection, so the list does not repeat the type */
+.lx-reader.rd-page .lx-facts .fact.type { display: none; }
+.lx-reader.rd-page .lx-page > .lx-md { margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.65; }
+.lx-reader.rd-page.m-card .lx-page > .lx-md { font-size: 15px; line-height: 1.6; }
+.lx-reader.rd-page .lx-page > .lx-back { margin-top: 28px; }
+
+/* ---------- canvas (canvas, types) ---------- */
+.lx-main.is-canvas { background-color: var(--canvas); background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1.2px); background-size: 20px 20px; }
+.lx-canvas { display: grid; gap: 22px 56px; padding: 26px 30px 72px; align-items: start; min-width: min-content; justify-content: center; }
+.lx-stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+/* A row inside a stack: the regions stand side by side and share the width equally. */
+.lx-stackrow { display: flex; align-items: flex-start; gap: 22px; min-width: 0; }
+.lx-stackrow > .lx-region { flex: 1 1 0; min-width: 0; }
+.lx-stack.lx-group { align-self: start; }
+.lx-canvas.edges-hover .lx-edges:not(.focus) path.e { opacity: 0; }
+.lx-canvas .lx-region { position: relative; z-index: auto; }
+.lx-subgrid { display: grid; gap: 14px 30px; align-items: start; min-width: 0; }
+/* layout.rows: the areas go in rows that share the width by their content (balanceRows in the canvas template sets flex and
+   the column count); a frame with flow: columns puts its sections in columns filled top to bottom, without holes */
+.lx-canvas.lx-rows { display: flex; flex-direction: column; align-items: stretch; row-gap: 48px; min-width: 0; box-sizing: border-box; }
+.lx-arow { display: flex; align-items: stretch; column-gap: 32px; min-width: 0; }
+.lx-arow > .lx-region, .lx-canvas .lx-arow > .lx-region:not(.lx-frame) { min-width: 0; max-width: none; }
+/* an area without sections: its cards fill the columns the row gave it */
+.lx-arow > .lx-region > .lx-cards, .lx-arow > .lx-region > .lx-rfold > .lx-cards { display: grid; grid-template-columns: repeat(var(--lx-cols, 1), minmax(0, 1fr)); justify-content: stretch; width: 100%; }
+.lx-arow > .lx-region > .lx-cards > .lx-card, .lx-arow > .lx-region > .lx-rfold > .lx-cards > .lx-card { width: auto; min-width: 0; grid-column: auto; }
+.lx-subgrid.lx-colflow { display: block; column-gap: 14px; }
+.lx-subgrid.lx-colflow > * { break-inside: avoid; margin: 0 0 14px; min-width: 0; max-width: none; }
+.lx-look-atlas .lx-subgrid.lx-colflow, .lx-surface-paper.lx-look-atlas .lx-subgrid.lx-colflow { column-gap: 14px; }
+/* in a column the card grid takes the width of the column: as many cells as fit, a wide card takes the whole row, nothing sticks out */
+.lx-colflow .lx-cards.lx-sized, .lx-colflow .lx-treewrap > .lx-cards.lx-sized { grid-template-columns: repeat(auto-fill, minmax(min(100%, 103px), 1fr)); justify-content: stretch; width: 100%; }
+.lx-colflow .lx-sized > .lx-card.sz-m, .lx-colflow .lx-sized > .lx-card.sz-l { grid-column: 1 / -1; }
+/* a tree in a column: the card takes the width of the column less the fold button, whatever its size */
+.lx-colflow .lx-treewrap, .lx-colflow .lx-tree, .lx-colflow .lx-tnode { min-width: 0; max-width: 100%; }
+.lx-colflow .lx-down .lx-thead > .lx-card.lx-card, .lx-colflow .lx-tnode > .lx-card.lx-card { flex: 1 1 auto; width: auto; min-width: 0; }
+.lx-colflow .lx-down .lx-thead { min-width: 0; width: 100%; }
+.lx-colflow .lx-treewrap, .lx-colflow .lx-tree.lx-down, .lx-colflow .lx-down .lx-tnode { align-items: stretch; justify-content: flex-start; width: 100%; box-sizing: border-box; }
+.lx-region.lx-frame { background: transparent; border: 1.5px dashed var(--line2); padding: 10px 12px 12px; gap: 10px; }
+
+/* ---------- canvas: the counters row above it and the cards under it (canvas: counters, list) ---------- */
+.lx-statbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 30px 0; position: sticky; left: 0; }
+.lx-statbar .lx-stat { justify-content: flex-start; align-items: baseline; gap: 5px; padding: 3px 10px; font-size: 12.5px;
+  background: var(--lx-card); border-radius: 999px; box-shadow: var(--shadow); }
+.lx-statbar .lx-stat b { order: -1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lx-list { position: sticky; left: 0; padding: 22px 30px 64px; background: var(--bg); border-top: 1px solid var(--line); }
+.lx-list > h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.lx-list-hint { margin: 0 0 14px; color: var(--lx-muted); font-size: 13px; }
+.lx-list-group + .lx-list-group { margin-top: 18px; }
+.lx-list-gh { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--cf, var(--lx-muted)); }
+.lx-list-gh i { width: 8px; height: 8px; border-radius: 50%; background: var(--cc, var(--faint)); }
+.lx-list-gh .n { color: var(--faint); font-weight: 500; }
+/* Exactly three lines of text: a long one is cut, a short one leaves space - the cards in a row have the same height. */
+.lx-lines-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3lh; }
+.lx-cards.lx-list-cards { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.lx-list-cards .lx-card .sub { -webkit-line-clamp: 4; }
+
+/* ---------- the "map" view (look: map) ---------- */
+.lx-region.lx-frame.lx-plain, .lx-look-map .lx-region.lx-frame.lx-plain { border: 0; padding: 0; background: none; }
+.lx-region.lx-plain > .rh, .lx-region.lx-plain > .rhint { display: none; }
+.lx-look-map { gap: 22px 40px; }
+.lx-look-map .lx-region { background: color-mix(in srgb, var(--ct, var(--ct-default)) 55%, transparent); border: 1px solid var(--line); border-radius: 8px; gap: 6px; }
+.lx-look-map .lx-region.lx-frame { background: transparent; border: 1.5px dashed var(--line2); border-radius: 10px; }
+.lx-look-map .lx-region > .rh b { background: none; padding: 0 2px; height: 18px; font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--cf, var(--lx-muted)); }
+.lx-look-map .lx-region > .rh .n { font-size: 11px; }
+.lx-look-map .lx-region > .rhint { font-size: 11px; padding: 0 2px; margin-top: -6px; }
+.lx-look-map .lx-cards { gap: 6px; }
+.lx-look-map .lx-card { box-shadow: none; border: 1.2px solid var(--line2); border-radius: 6px; padding: 6px 9px; }
+.lx-look-map .lx-card .ttl { font-size: 13px; font-weight: 600; }
+.lx-look-map .lx-card .sub { font-size: 11px; margin-top: 1px; -webkit-line-clamp: 2; }
+.lx-look-map .lx-card .mono { font-size: 10.5px; margin-top: 2px; }
+.lx-look-map .lx-card.compact { padding: 4px 8px; }
+.lx-look-map .lx-card.compact .ttl { font-size: 12px; font-weight: 500; }
+.lx-look-map .lx-card[data-status="proposed"], .lx-look-map .lx-card[data-status="candidate"] {
+  border-style: dashed; border-color: color-mix(in srgb, var(--lx-accent) 70%, transparent); background: color-mix(in srgb, var(--lx-accent) 7%, var(--lx-card)); }
+.lx-look-map .lx-card[data-status="built"], .lx-look-map .lx-card[data-status="exists"] { border-color: var(--c-green, #448361); }
+.lx-look-map .lx-card.hl { box-shadow: 0 0 0 1.5px var(--lx-accent); }
+.lx-look-map .lx-card.sel { box-shadow: 0 0 0 2px var(--lx-accent); }
+
+/* ---------- the "blueprint" view (look: spec) - like an architecture diagram: nodes in frames, straight arrows ---------- */
+.lx-main.is-canvas:has(.lx-look-spec) { background-image: none; }
+.lx-look-spec { width: max-content; min-width: 0; gap: 18px 34px; padding: 22px 26px 60px; justify-content: start; }
+.lx-look-spec .lx-stack { gap: 16px; }
+.lx-look-spec .lx-subgrid { gap: 14px 26px; }
+.lx-look-spec .lx-region { background: none; border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px 10px; gap: 6px; }
+.lx-look-spec .lx-region .lx-region { border-style: dashed; }
+.lx-look-spec .lx-region.lx-frame { background: color-mix(in srgb, var(--lx-card) 55%, transparent); padding: 10px 14px 14px; }
+.lx-look-spec .lx-region.lx-frame .lx-region.lx-frame { background: none; }
+.lx-look-spec .lx-region.lx-frame.lx-plain { border: 0; padding: 0; background: none; }
+.lx-look-spec .lx-region > .rh { min-height: 16px; padding: 0; gap: 6px; }
+.lx-look-spec .lx-region > .rh b { background: none; padding: 0; height: 16px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--lx-muted); }
+.lx-look-spec .lx-region > .rh .n { font-size: 10.5px; color: var(--faint); }
+.lx-look-spec .lx-region > .rhint { font-size: 10.5px; padding: 0; margin-top: -5px; color: var(--faint); }
+.lx-look-spec .lx-cards { gap: 7px; }
+.lx-look-spec .lx-card { box-shadow: none; background: var(--lx-card); border: 1.3px solid color-mix(in srgb, var(--ink) 78%, transparent);
+  border-radius: 4px; padding: 5px 8px 6px; transition: box-shadow .1s, opacity .12s; }
+.lx-look-spec .lx-card:hover { background: var(--lx-card); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 60%, transparent); }
+.lx-look-spec .lx-card .lx-icon, .lx-look-spec .lx-card .chips { display: none; }
+.lx-look-spec .lx-card .ttl { font-size: 12px; font-weight: 650; line-height: 1.3; }
+.lx-look-spec .lx-card .sub { font-size: 10px; line-height: 1.35; margin-top: 1px; -webkit-line-clamp: 2; }
+.lx-look-spec .lx-card .mono { font-size: 9.5px; margin-top: 2px; line-height: 1.3; }
+.lx-look-spec .lx-card.compact { padding: 3px 7px; border-width: 1px; }
+.lx-look-spec .lx-card.compact .ttl { font-size: 11px; font-weight: 500; }
+.lx-look-spec .lx-card[data-status="proposed"], .lx-look-spec .lx-card[data-status="candidate"] {
+  border: 1.3px dashed var(--c-blue, #337ea9); background: color-mix(in srgb, var(--c-blue, #337ea9) 9%, var(--lx-card)); }
+.lx-look-spec .lx-card[data-status="built"]::after, .lx-look-spec .lx-card[data-status="exists"]::after, .lx-look-spec .lx-card[data-status="taken"]::after {
+  content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--c-green, #448361); }
+.lx-look-spec .lx-card.hl { box-shadow: 0 0 0 2px color-mix(in srgb, var(--lx-accent) 55%, transparent); }
+.lx-look-spec .lx-card.sel { box-shadow: 0 0 0 2px var(--lx-accent); }
+.lx-look-spec .lx-edges path.e { stroke-width: 1.2; opacity: .55; }
+.lx-look-spec .lx-edges.focus path.e { opacity: .08; }
+.lx-look-spec .lx-edges.focus path.e.hl { opacity: 1; stroke-width: 1.8; }
+.lx-look-spec .lx-edges text { font-size: 10px; }
+.lx-legend-spec { display: grid; gap: 6px; font-size: 12px; color: var(--lx-muted); }
+.lx-legend-spec i { display: inline-block; width: 26px; height: 14px; border-radius: 3px; vertical-align: -3px; margin-right: 8px; background: var(--lx-card);
+  border: 1.3px solid color-mix(in srgb, var(--ink) 78%, transparent); }
+.lx-legend-spec i.p { border: 1.3px dashed var(--c-blue, #337ea9); background: color-mix(in srgb, var(--c-blue, #337ea9) 9%, var(--lx-card)); }
+.lx-legend-spec i.d { position: relative; }
+.lx-legend-spec i.d::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--c-green, #448361); }
+
+/* ---------- nesting (nest) ---------- */
+.lx-nest { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding: 22px 26px 60px; align-items: start; }
+.lx-box { border-radius: 10px; background: var(--lx-card); box-shadow: var(--shadow); }
+.lx-box > .bh { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; cursor: pointer; border-radius: 10px 10px 0 0; }
+.lx-box > .bh:hover { background: var(--wash); }
+.lx-box > .bh .ttl { font-weight: 500; font-size: 14px; line-height: 1.35; }
+.lx-box > .bh .meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.lx-box > .kids { display: flex; flex-direction: column; gap: 7px; padding: 0 9px 9px 18px; }
+.lx-box .lx-box { box-shadow: 0 0 0 1px var(--line); border-radius: 6px; background: var(--lx-card); border-left: 3px solid var(--kc, var(--line2)); }
+.lx-box .lx-box > .bh { border-radius: 6px 6px 0 0; }
+.lx-box > .refs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 11px 9px 31px; }
+.lx-box > .refs .lbl { color: var(--faint); font-size: 11.5px; margin-right: 2px; align-self: center; }
+.lx-box.match > .bh { box-shadow: inset 0 0 0 2px var(--c-yellow); }
+.lx-box.off { opacity: .3; }
+
+/* ---------- a flow of boxes (nesting): "brick" columns without empty strips ---------- */
+.lx-flow { columns: 330px; column-gap: 18px; padding: 22px 26px 60px; max-width: 1800px; margin: 0 auto; }
+.lx-flow > .lx-box { margin-bottom: 18px; }
+.lx-flow .lx-box { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lx-flow .lx-box:not(:has(> .kids)), .lx-flow .lx-box > :not(.kids) { break-inside: avoid; }
+.lx-flow .lx-box > .bh { break-after: avoid; }
+.lx-flow-h { margin: 2px 2px 10px; font-size: 14px; font-weight: 600; color: var(--ink); break-after: avoid; display: flex; align-items: center; gap: 8px; }
+.lx-flow-h .n { color: var(--faint); font-weight: 400; font-size: 13px; }
+.lx-flow-h:not(:first-child) { margin-top: 14px; }
+
+/* ---------- filters in the side panel ---------- */
+.lx-fgroup + .lx-fgroup { margin-top: 10px; }
+.lx-flabel { font-size: 12px; color: var(--faint); margin: 0 0 5px; }
+.lx-filter { display: flex; flex-wrap: wrap; gap: 4px; }
+.lx-fchip { display: inline-flex; align-items: center; gap: 5px; height: 24px; max-width: 100%; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+.lx-fchip:hover { background: var(--wash); }
+.lx-fchip .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lx-fchip .n { color: var(--faint); font-variant-numeric: tabular-nums; }
+.lx-fchip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cc, var(--c-default)); flex-shrink: 0; }
+.lx-fchip .lx-icon { font-size: 13px; }
+.lx-fchip.on { background: var(--cb, var(--cb-default)); color: var(--cf, var(--cf-default)); border-color: transparent; }
+.lx-card.fout { opacity: .2; }
+
+/* ---------- lanes (lanes) ---------- */
+.lx-lanes { display: flex; align-items: flex-start; gap: 28px; padding: 22px 28px 72px; width: max-content; margin: 0 auto; }
+.lx-lanes .lx-card, .lx-lanes .lx-region, .lx-lanes .lx-lhead { position: relative; z-index: 2; }
+.lx-lanes.edges-hover .lx-edges:not(.focus) path.e { opacity: 0; }
+.lx-lanes-col { display: flex; flex-direction: column; gap: 14px; }
+.lx-lhead { display: grid; column-gap: 56px; padding: 0 12px; }
+.lx-lh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lx-lh b { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 13px; font-weight: 500;
+  background: var(--cb, var(--cb-default)); color: var(--cf, var(--cf-default)); }
+.lx-lh .n { color: var(--lx-muted); font-size: 13px; }
+.lx-lh .hint { flex-basis: 100%; color: var(--lx-muted); font-size: 12px; }
+.lx-lane { background: color-mix(in srgb, var(--panel) 55%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; }
+.lx-lanehd { display: flex; align-items: center; gap: 8px; height: 28px; margin-bottom: 6px; }
+.lx-lt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; }
+a.lx-lt:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lx-lanehd .n { color: var(--faint); font-size: 12.5px; }
+.lx-lgrid { display: grid; column-gap: 56px; row-gap: 14px; align-items: center; }
+.lx-lcell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lx-lcell:empty { display: none; }
+.lx-from { font-size: 11.5px; color: var(--faint); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-lanes-side { flex-shrink: 0; position: sticky; top: 0; }
+.lx-lanes-side .lx-region { position: relative; }
+
+/* A hint if the lens is opened without built data */
+.lx-missing { font: 14px/1.5 ui-sans-serif, -apple-system, sans-serif; color: #7d7a75; max-width: 560px; margin: 48px auto; padding: 0 20px; }
+.lx-missing code { background: #f0efed; padding: 1px 5px; border-radius: 4px; }
+.lx-has-data .lx-missing { display: none; }
+
+/* ---------- the canvas background: clean, dots, grid ---------- */
+.lx-main.is-canvas.bg-plain, .lx-main.is-canvas.bg-plain:has(.lx-look-spec) { background-image: none; }
+.lx-main.is-canvas.bg-dots, .lx-main.is-canvas.bg-dots:has(.lx-look-spec) {
+  background-image: radial-gradient(var(--canvas-dot) 1.1px, transparent 1.3px); background-size: 18px 18px; }
+.lx-main.is-canvas.bg-grid, .lx-main.is-canvas.bg-grid:has(.lx-look-spec) {
+  background-image: linear-gradient(var(--canvas-grid) 1px, transparent 1px), linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px);
+  background-size: 24px 24px; }
+
+/* ---------- the "atlas" view: a colored blueprint ---------- */
+.lx-look-atlas { width: max-content; min-width: 0; gap: 18px 30px; padding: 22px 26px 60px; justify-content: start; }
+.lx-look-atlas .lx-stack { gap: 16px; }
+.lx-look-atlas .lx-subgrid { gap: 14px 22px; }
+.lx-look-atlas .lx-region { background: var(--ct); border: 1px solid color-mix(in srgb, var(--cc) 24%, transparent);
+  border-top: 3px solid var(--cc); border-radius: 10px; padding: 8px 10px 10px; gap: 7px;
+  box-shadow: 0 1px 2px rgba(15,15,15,.05); }
+.lx-look-atlas .lx-region.lx-frame { background: var(--bg); border-color: var(--line2); border-top-color: var(--cc); padding: 10px 14px 14px; gap: 10px;
+  box-shadow: 0 1px 3px rgba(15,15,15,.06), 0 6px 18px rgba(15,15,15,.04); }
+.lx-look-atlas .lx-region.lx-frame .lx-region.lx-frame { background: var(--ct); border-color: color-mix(in srgb, var(--cc) 24%, transparent);
+  border-top-color: var(--cc); box-shadow: none; padding: 8px 10px 10px; }
+.lx-look-atlas .lx-region.lx-frame.lx-plain { border: 0; padding: 0; background: none; box-shadow: none; }
+.lx-look-atlas .lx-region > .rh { min-height: 24px; padding: 0; gap: 7px; }
+.lx-look-atlas .lx-region > .rh .ri { font-size: 13px; line-height: 1; flex-shrink: 0; }
+.lx-look-atlas .lx-region > .rh b { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px;
+  background: var(--cb); color: var(--cf); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.lx-look-atlas .lx-region > .rh b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cc); }
+.lx-look-atlas .lx-region.lx-frame:not(.lx-frame .lx-frame) > .rh b { background: none; padding: 0 2px; height: 24px; font-size: 13.5px; font-weight: 700;
+  color: var(--ink); }
+.lx-look-atlas .lx-region.lx-frame:not(.lx-frame .lx-frame) > .rh b::before { display: none; }
+.lx-look-atlas .lx-region > .rh .n { font-size: 12px; font-weight: 600; color: var(--cf); opacity: .7; margin-left: auto; }
+.lx-look-atlas .lx-region > .rhint { font-size: 11px; padding: 0 1px; margin-top: -3px; color: var(--lx-muted); }
+.lx-look-atlas .lx-region > .grp { font-size: 11px; color: var(--lx-muted); }
+.lx-look-atlas .lx-cards { gap: 6px; }
+.lx-look-atlas .lx-card { background: var(--lx-card); border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px 7px;
+  box-shadow: 0 1px 2px rgba(15,15,15,.06); transition: box-shadow .12s, border-color .12s, opacity .12s; }
+.lx-look-atlas .lx-card:hover { background: var(--lx-card); border-color: color-mix(in srgb, var(--cc) 55%, var(--line)); box-shadow: 0 2px 8px rgba(15,15,15,.1); }
+.lx-look-atlas .lx-card .hd { gap: 6px; align-items: flex-start; }
+.lx-look-atlas .lx-card .lx-icon { font-size: 13px; line-height: 17px; }
+.lx-look-atlas .lx-card .chips { display: none; }
+.lx-look-atlas .lx-card .ttl { font-size: 12.5px; font-weight: 600; line-height: 17px; }
+.lx-look-atlas .lx-card .sub { font-size: 11px; line-height: 1.35; margin-top: 2px; -webkit-line-clamp: 2; }
+.lx-look-atlas .lx-card .mono { font-size: 10px; margin-top: 3px; line-height: 1.3; color: var(--cf); }
+.lx-look-atlas .lx-cards:has(> .lx-card.compact) { display: flex; flex-wrap: wrap; gap: 5px; }
+.lx-look-atlas .lx-card.compact { padding: 2px 8px; border-radius: 6px; box-shadow: none; }
+.lx-look-atlas .lx-card.compact .lx-icon { display: none; }
+.lx-look-atlas .lx-card.compact .ttl { font-size: 11.5px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+.lx-look-atlas .lx-card[data-status="proposed"], .lx-look-atlas .lx-card[data-status="candidate"] {
+  border: 1.2px dashed color-mix(in srgb, var(--cc) 70%, transparent); box-shadow: none; }
+.lx-look-atlas .lx-card[data-status="built"]::after, .lx-look-atlas .lx-card[data-status="exists"]::after, .lx-look-atlas .lx-card[data-status="taken"]::after {
+  content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--c-green, #448361);
+  box-shadow: 0 0 0 2px var(--lx-card); }
+.lx-look-atlas .lx-card.hl { box-shadow: 0 0 0 2px color-mix(in srgb, var(--lx-accent) 55%, transparent); }
+.lx-look-atlas .lx-card.sel { box-shadow: 0 0 0 2px var(--lx-accent); }
+.lx-look-atlas .lx-edges path.e { stroke-width: 1.4; opacity: .7; }
+/* Cards of three sizes (the card option size): a grid of 103×50 cells, a card s is 2×2 cells, m is 3×3, l is 4×4;
+   xs is a 2×1 strip with only a picture and a title. A cell is low so that a card has no empty space. Long text stretches its rows down, dense packing fills the gaps. */
+.lx-cards.lx-sized { grid-template-columns: repeat(var(--units, 6), 103px); grid-auto-rows: minmax(50px, auto); grid-auto-flow: dense; justify-content: center; }
+.lx-cards.lx-sized, .lx-look-atlas .lx-cards.lx-sized, .lx-surface-paper.lx-look-atlas .lx-cards.lx-sized { gap: 10px; }
+.lx-sized > .lx-card.sz-xs { grid-column: span 2; grid-row: span 1; }
+.lx-card.sz-xs.has-art, .lx-look-atlas .lx-card.sz-xs.has-art { grid-template-columns: 36px minmax(0, 1fr); column-gap: 10px; padding: 6px 10px 6px 8px; align-items: center; }
+.lx-card.sz-xs.has-art > .art { width: 36px; height: 36px; grid-row: 1; }
+.lx-card.sz-xs.has-art .ttl, .lx-look-atlas .lx-card.sz-xs.has-art .ttl { font-size: 13px; line-height: 1.25; }
+.lx-sized > .lx-card.sz-s { grid-column: span 2; grid-row: span 2; }
+.lx-sized > .lx-card.sz-m { grid-column: span 3; grid-row: span 3; }
+.lx-sized > .lx-card.sz-l { grid-column: span 4; grid-row: span 4; }
+.lx-card.sz-s.has-art, .lx-look-atlas .lx-card.sz-s.has-art { grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; padding: 9px 11px 9px 10px; }
+.lx-card.sz-s.has-art > .art { width: 48px; height: 48px; }
+.lx-card.sz-s.has-art .ttl, .lx-look-atlas .lx-card.sz-s.has-art .ttl { font-size: 13px; line-height: 1.25; }
+.lx-card.sz-s.full .sub, .lx-look-atlas .lx-card.sz-s.full .sub { font-size: 11.5px; line-height: 1.4; margin-top: 3px; }
+.lx-look-atlas .lx-card.sz-s.full .chips { margin-top: 6px; }
+.lx-card.sz-s .ttl, .lx-card.sz-xs .ttl { hyphens: auto; overflow-wrap: break-word; }
+.lx-card.sz-s .chips .lx-chip { font-size: 10.5px; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.lx-card.sz-l.has-art, .lx-look-atlas .lx-card.sz-l.has-art { grid-template-columns: 108px minmax(0, 1fr); column-gap: 18px; padding: 16px 18px 16px 16px; }
+.lx-card.sz-l.has-art > .art { width: 108px; height: 108px; }
+/* A tree region (the region option tree): a card, to the right a column of those who belong to it, lines between them.
+   A node is aligned to the middle of its subtree, so the line from the parent comes to the middle of the column of children. */
+.lx-tree { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; --tline: color-mix(in srgb, var(--cc, var(--faint)) 50%, var(--line)); }
+.lx-tnode { display: flex; align-items: center; position: relative; }
+.lx-tnode > .lx-card { flex: none; width: 216px; }
+.lx-tnode > .lx-card.sz-m { width: 329px; }
+.lx-tnode > .lx-card.sz-l { width: var(--lx-card-max); }
+.lx-tkids { display: flex; flex-direction: column; gap: 6px; margin-left: 28px; position: relative; }
+.lx-tkids::before { content: ""; position: absolute; left: -28px; top: 50%; width: 14px; border-top: 2px solid var(--tline); }
+.lx-tkids > .lx-tnode::before { content: ""; position: absolute; left: -14px; top: 50%; width: 14px; border-top: 2px solid var(--tline); }
+.lx-tkids > .lx-tnode::after { content: ""; position: absolute; left: -14px; top: -3px; bottom: -3px; border-left: 2px solid var(--tline); }
+.lx-tkids > .lx-tnode:first-child::after { top: 50%; }
+.lx-tkids > .lx-tnode:last-child::after { bottom: 50%; }
+.lx-tkids > .lx-tnode:only-child::after { display: none; }
+/* a record with its own size xs is a strip with a picture and a title in any card view */
+.lx-card.sz-xs.full .sub, .lx-card.sz-xs .chips { display: none; }
+/* surface: paper - white regions: the region color stays in the top strip and in the title, and the cards are separated from the background
+   by a barely visible tint of the region and a light shadow. */
+.lx-surface-paper.lx-look-atlas { gap: 44px 56px; }
+.lx-surface-paper.lx-look-atlas > .lx-region { align-self: start; }
+/* Three levels on a white canvas: a frame is a large group with a light tint of its color and a big title,
+   inside it white regions, in the regions cards. */
+.lx-surface-paper.lx-look-atlas .lx-region.lx-frame { background: color-mix(in srgb, var(--cc) 8%, var(--bg)); border-color: color-mix(in srgb, var(--cc) 30%, transparent);
+  border-top: 4px solid var(--cc); border-radius: 16px; padding: 16px 18px 20px; gap: 14px; }
+.lx-surface-paper.lx-look-atlas .lx-region.lx-frame:not(.lx-frame .lx-frame) > .rh b { font-size: 19px; font-weight: 750; height: 30px; color: var(--ink); }
+.lx-surface-paper.lx-look-atlas .lx-region.lx-frame > .rh .ri { font-size: 19px; }
+.lx-surface-paper.lx-look-atlas .lx-region.lx-frame > .rhint { font-size: 12.5px; margin-top: -6px; }
+.lx-surface-paper.lx-look-atlas .lx-subgrid { gap: 26px 34px; }
+.lx-surface-paper.lx-look-atlas .lx-stack { gap: 44px; }
+.lx-surface-paper.lx-look-atlas .lx-stackrow { gap: 56px; }
+.lx-surface-paper.lx-look-atlas .lx-region { background: var(--bg); border-color: var(--line2); border-top-color: var(--cc); padding: 12px 14px 14px; gap: 10px;
+  box-shadow: 0 1px 3px rgba(15,15,15,.06), 0 6px 18px rgba(15,15,15,.04); }
+.lx-surface-paper.lx-look-atlas .lx-cards { gap: 10px; }
+.lx-surface-paper.lx-look-atlas .lx-card { background: color-mix(in srgb, var(--cc) 6%, var(--lx-card)); border-color: color-mix(in srgb, var(--cc) 18%, var(--line)); border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15,15,15,.07), 0 4px 12px rgba(15,15,15,.06); }
+.lx-surface-paper.lx-look-atlas .lx-card:hover { background: color-mix(in srgb, var(--cc) 9%, var(--lx-card)); box-shadow: 0 2px 4px rgba(15,15,15,.08), 0 8px 20px rgba(15,15,15,.09); }
+.lx-look-atlas .lx-edges.focus path.e { opacity: .08; }
+.lx-look-atlas .lx-edges.focus path.e.hl { opacity: 1; stroke-width: 2; }
+.lx-look-atlas .lx-edges text { font-size: 10px; }
+/* arrows go over the region fill but under the cards: regions in atlas do not create a layer of their own */
+.lx-look-atlas .lx-region, .lx-look-atlas > .lx-region, .lx-look-atlas .lx-stack { z-index: auto; }
+.lx-look-atlas .lx-card { z-index: 2; }
+.lx-look-atlas .lx-region > .rh b { min-width: 0; max-width: 100%; }
+/* summary arrows between regions (the "Regions" mode) */
+.lx-edges .agg { display: none; }
+.edges-areas .lx-edges .agg { display: inline; }
+.edges-areas .lx-edges path.e:not(.agg) { opacity: 0; }
+.edges-areas .lx-edges.focus path.e.hl:not(.agg) { opacity: 1; stroke-width: 2; }
+.edges-areas .lx-edges.focus .agg { opacity: 0 !important; }
+.edges-areas .lx-edges path.e.agg { stroke-width: 2.2; opacity: .6; }
+.edges-areas .lx-edges .lbl.agg { opacity: 1; }
+.edges-areas .lx-edges .lbl.agg text { font-size: 11px; font-weight: 600; }
+/* groups in columns (groupLayout: row) */
+.lx-grprow { display: flex; align-items: flex-start; gap: 22px; flex-wrap: wrap; }
+.lx-grpcol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lx-grpcol .grp { display: flex; gap: 6px; align-items: baseline; font-size: 11px; font-weight: 600; color: var(--lx-muted); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.lx-grpcol .grp .n { color: var(--faint); font-weight: 500; }
+.lx-canvas .lx-grpcol .lx-cards { display: grid; grid-template-columns: repeat(var(--cols, 1), max-content); gap: 4px 6px; }
+/* a plain frame inside another frame has no fill (otherwise the nested frame is painted in the region color) */
+.lx-look-atlas .lx-region.lx-frame .lx-region.lx-frame.lx-plain { border: 0; padding: 0; background: none; box-shadow: none; }
+/* groups in columns: plates in a grid, not in a row */
+.lx-look-atlas .lx-grpcol > .lx-cards:has(> .lx-card.compact) { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, max-content)); gap: 4px 6px; }
+.lx-look-atlas .lx-grpcol .lx-card.compact { min-width: 0; }
+.lx-look-atlas .lx-grpcol .lx-card.compact .ttl { overflow: hidden; text-overflow: ellipsis; }
+/* the region title: an icon inside a plate, text with an ellipsis and padding */
+.lx-region > .rh b .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-region > .rh b .ri { margin-right: 6px; }
+.lx-look-atlas .lx-region > .rh b .ri { margin-right: 0; }
+.lx-look-atlas .lx-region > .rh b:has(> .ri)::before { display: none; }
+.lx-look-atlas .lx-region > .rh b { height: 24px; padding: 0 10px 0 8px; border-radius: 12px; }
+.lx-look-atlas .lx-region.lx-frame:not(.lx-frame .lx-frame) > .rh b { padding: 0 2px; gap: 8px; }
+.lx-look-atlas .lx-region.lx-frame:not(.lx-frame .lx-frame) > .rh b .ri { font-size: 15px; }
+.lx-look-atlas .lx-focus .lx-card:not(.hl):not(.sel) { opacity: .6; }
+
+/* ---------- layers: strips on the cards, a summary in the regions (the switch is the "Layer" section in the panel) ---------- */
+.lx-bar { display: flex; flex: 1; min-width: 24px; height: 5px; border-radius: 3px; background: var(--wash2); overflow: hidden; }
+.lx-bar i { display: block; height: 100%; min-width: 2px; }
+.lx-bar i + i { margin-left: 1px; }
+
+.lx-lay { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 11.5px; line-height: 16px; color: var(--lx-muted); min-width: 0; }
+.lx-lay b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lx-lay .k { color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-lay.ready .lx-bar { max-width: none; }
+.lx-lay.ready b { min-width: 30px; text-align: right; }
+.lx-lay.code { flex-wrap: wrap; gap: 3px 9px; }
+.lx-lay.code span { white-space: nowrap; }
+.lx-lay.code .ok { color: var(--cf-green); }
+.lx-lay.code .warn { color: var(--cf-orange); }
+.lx-lay.code .no { color: var(--cf-red); }
+.lx-lay.product { flex-wrap: wrap; gap: 4px 9px; }
+.lx-lay.product .lx-bar { flex-basis: 100%; }
+.lx-lay.product span:not(.lx-bar) { white-space: nowrap; }
+.lx-lay.gaps { display: block; }
+.lx-lay.gaps .gi { display: flex; gap: 6px; align-items: baseline; color: var(--ink); line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.lx-lay.gaps .gi + .gi { margin-top: 3px; }
+.lx-lay .gd { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; transform: translateY(-1px); }
+/* compact cards: one line, no captions */
+.lx-lay.mini { margin-top: 4px; gap: 5px; font-size: 10.5px; line-height: 14px; }
+.lx-lay.mini .lx-bar { height: 4px; }
+.lx-lay.mini.ready b { min-width: 0; }
+.lx-lay.mini.code { gap: 2px 6px; }
+.lx-lay.mini.gaps { display: flex; align-items: center; }
+
+/* the layer color: a strip on the left and a light tint; cards without data in the layer are quieter but readable */
+.lx-main[data-layer] .lx-card.lay-tint::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--lay-c); }
+.lx-main[data-layer] .lx-card.lay-tint { background: color-mix(in srgb, var(--lay-c) 6%, var(--lx-card)); }
+.lx-main[data-layer] .lx-card.lay-dim { opacity: .62; }
+.lx-main[data-layer] .lx-card.lay-dim:hover { opacity: 1; }
+
+.lx-ragg { display: flex; align-items: center; gap: 8px; margin: 2px 2px 8px; font-size: 11.5px; color: var(--lx-muted); }
+.lx-ragg .lx-bar { height: 6px; }
+.lx-ragg .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lx-ragg .v.warn { color: var(--cf-orange); }
+.lx-laylegend { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
+/* hints inside section cards have no line of their own: the card already separates */
+/* On a white canvas, hovering only highlights the card and its links: the other cards are not dimmed. */
+.lx-surface-paper.lx-look-atlas.lx-focus .lx-card:not(.hl):not(.sel), .lx-surface-paper.lx-look-atlas .lx-focus .lx-card:not(.hl):not(.sel),
+.lx-focus .lx-surface-paper.lx-look-atlas .lx-card:not(.hl):not(.sel) { opacity: 1; }
+/* On a white canvas the arrows of a card appear half a second after hovering (the delay is in the code) and fade in smoothly.
+   They go out fast as soon as the cursor leaves the card. */
+@keyframes lx-edge-in { from { opacity: 0; } to { opacity: 1; } }
+/* an animation, not a transition: the kit moves a highlighted arrow to the end of the layer, and a transition does not start on it */
+.lx-surface-paper .lx-edges.focus path.e.hl, .lx-surface-paper.edges-areas .lx-edges.focus path.e.hl:not(.agg),
+.lx-surface-paper .lx-edges.focus .lbl.hl { animation: lx-edge-in .35s ease-out both; }
+.lx-surface-paper .lx-edges path.e, .lx-surface-paper .lx-edges .lbl { transition: opacity .12s, stroke-width .12s; }
+.lx-surface-paper.edges-areas .lx-edges.focus .agg { transition: opacity .3s; }
+
+/* a tree and under it roots without branches: their grid takes the whole width that the tree set */
+.lx-treewrap { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+.lx-treewrap > .lx-cards.lx-sized { grid-template-columns: repeat(auto-fill, 103px); }
+
+/* wheel zoom: while the gesture goes, the canvas layer is only stretched and not redrawn */
+.lx-zoom.zooming > * { will-change: transform; }
+/* "on hover" links: while the cursor is on nothing, the arrow layer is not drawn at all; under the cursor only its arrows are drawn */
+.lx-canvas.edges-hover .lx-edges:not(.focus) { visibility: hidden; }
+.lx-canvas.edges-hover .lx-edges.focus path.e:not(.hl), .lx-canvas.edges-hover .lx-edges.focus .lbl:not(.hl) { visibility: hidden; }
+/* the same for any container with arrows (Lens.edges + Lens.edgesPanel in a lens of its own) */
+.edges-hover > .lx-edges:not(.focus) { visibility: hidden; }
+.edges-hover > .lx-edges.focus path.e:not(.hl), .edges-hover > .lx-edges.focus .lbl:not(.hl) { visibility: hidden; }
+/* a tree branch is folded by a button with the number of all inside (the region option fold) */
+.lx-tnode.folded > .lx-tkids { display: none; }
+/* many leaves to the right of a card: a grid with one bracket line instead of a long column */
+.lx-tkids.lx-tleaves { display: grid; grid-template-columns: repeat(var(--leafcols, 2), 216px); gap: 6px; padding-left: 14px; border-left: 2px solid var(--tline); }
+.lx-tkids.lx-tleaves::before { width: 28px; }
+.lx-tkids.lx-tleaves > .lx-tnode::before, .lx-tkids.lx-tleaves > .lx-tnode::after { display: none; }
+.lx-tree.lx-tcols { display: grid; grid-template-columns: repeat(var(--tcols, 2), max-content); column-gap: 24px; align-items: start; }
+.lx-tfold { flex: none; margin-left: 6px; min-width: 24px; height: 20px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--tline); background: var(--lx-card); color: var(--lx-muted);
+  font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1; cursor: pointer; font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; align-self: center; }
+.lx-tfold:hover { color: var(--ink); border-color: var(--lx-muted); }
+.lx-tnode.folded > .lx-tfold { background: color-mix(in srgb, var(--cc, var(--faint)) 14%, var(--lx-card)); color: var(--ink); }
+/* a highlighted card (the card option flag: the field is filled in the record): a bold title and an outline in the region color */
+.lx-card.lx-flag { box-shadow: 0 0 0 1.5px var(--cc, var(--lx-accent)), var(--shadow); }
+.lx-card.lx-flag .ttl { font-weight: 700; }
+/* A tree from top to bottom (the region option flow: down): the root on top, the children in a row under it; deeper than the level spread the children stand in a column
+   with an indent, as in a folder tree. The card and the fold button lie in .lx-thead. */
+.lx-tree.lx-down { align-items: center; }
+/* a grid of roots from top to bottom: every root stands at the top of its cell, its branch hangs under it */
+.lx-tree.lx-down.lx-tcols { align-items: start; justify-items: start; row-gap: 12px; }
+.lx-tree.lx-down.lx-tcols > .lx-tnode { align-items: flex-start; }
+.lx-down .lx-tnode { flex-direction: column; align-items: center; }
+.lx-down .lx-thead { display: flex; align-items: center; }
+.lx-down .lx-thead > .lx-card { flex: none; width: 216px; }
+.lx-down .lx-thead > .lx-card.sz-m { width: 329px; }
+.lx-down .lx-thead > .lx-card.sz-l { width: var(--lx-card-max); }
+.lx-down .lx-tfold { margin-left: 6px; }
+.lx-down .lx-tkids { flex-direction: row; align-items: flex-start; gap: 16px; margin: 28px 0 0; }
+.lx-down .lx-tkids::before { left: 50%; top: -28px; width: 0; height: 14px; border-top: 0; border-left: 2px solid var(--tline); }
+.lx-down .lx-tkids > .lx-tnode::before { left: 50%; top: -14px; width: 0; height: 14px; border-top: 0; border-left: 2px solid var(--tline); }
+.lx-down .lx-tkids > .lx-tnode::after { left: -8px; right: -8px; top: -14px; bottom: auto; height: 0; border-left: 0; border-top: 2px solid var(--tline); }
+.lx-down .lx-tkids > .lx-tnode:first-child::after { left: 50%; top: -14px; }
+.lx-down .lx-tkids > .lx-tnode:last-child::after { right: 50%; bottom: auto; }
+/* a branch as a column: the line goes down from the left edge of the parent, a short branch to each child */
+.lx-down .lx-tnode.lx-tstack { align-items: flex-start; }
+.lx-down .lx-tkids:not(.lx-stackkids) > .lx-tnode.lx-tstack::before { left: 108px; }
+.lx-down .lx-tkids:not(.lx-stackkids) > .lx-tnode.lx-tstack:first-child::after { left: 108px; }
+.lx-down .lx-tkids:not(.lx-stackkids) > .lx-tnode.lx-tstack:last-child::after { right: auto; width: 116px; left: -8px; }
+.lx-down .lx-tkids:not(.lx-stackkids) > .lx-tnode.lx-tstack:first-child:last-child::after { display: none; }
+.lx-down .lx-tkids.lx-stackkids { flex-direction: column; align-items: flex-start; gap: 6px; margin: 6px 0 0 22px; }
+.lx-down .lx-tkids.lx-stackkids::before { display: none; }
+.lx-down .lx-tkids.lx-stackkids > .lx-tnode::before { left: -12px; top: 26px; width: 12px; height: 0; border-left: 0; border-top: 2px solid var(--tline); }
+.lx-down .lx-tkids.lx-stackkids > .lx-tnode::after, .lx-down .lx-tkids.lx-stackkids > .lx-tnode:first-child::after, .lx-down .lx-tkids.lx-stackkids > .lx-tnode:only-child::after {
+  display: block; left: -12px; right: auto; width: 0; top: -6px; bottom: 0; height: auto; border-top: 0; border-left: 2px solid var(--tline); }
+.lx-down .lx-tkids.lx-stackkids > .lx-tnode:last-child::after { bottom: auto; height: 32px; }
+/* a branch with its own color (the record field color): the lines and the tint of the cards */
+.lx-down .lx-tnode[style*="--cc"] { --tline: color-mix(in srgb, var(--cc) 50%, var(--line)); }
+
+/* ---------- live server (package live): editing from a lens ---------- */
+.lx-live-badge { position: fixed; left: 12px; bottom: 12px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-radius: 999px; background: var(--lx-card); border: 1px solid var(--line); color: var(--lx-muted); font-size: 12px; box-shadow: var(--shadow); }
+.lx-live-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-gray, #9b9a97); }
+.lx-live-badge.w i { background: var(--c-green, #4dab9a); }
+.lx-create { padding: 0 10px; }
+.lx-pick { cursor: pointer; }
+.lx-pick:hover { outline: 1px solid var(--line2, var(--line)); outline-offset: 1px; }
+.lx-live-menu { position: fixed; z-index: 80; display: flex; flex-direction: column; gap: 2px; padding: 4px; min-width: 150px; max-height: 50vh; overflow: auto;
+  background: var(--lx-card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-lift, var(--shadow)); }
+.lx-live-menu button { all: unset; display: block; padding: 4px 6px; border-radius: 5px; cursor: pointer; }
+.lx-live-menu button:hover, .lx-live-menu button:focus-visible { background: var(--wash); }
+.lx-live-menu button.cur { background: var(--wash); }
+.lx-live-err { margin-top: 4px; color: var(--c-red, #e03e3e); font-size: 12px; line-height: 1.35; }
+.lx-card > .lx-live-err { padding: 0 2px; }
+.lx-drag { cursor: grab; touch-action: none; user-select: none; }
+.lx-drag.dragging { opacity: .45; }
+.lx-col.lx-drop { outline: 2px dashed var(--lx-accent); outline-offset: -2px; }
+.lx-edit { margin: 12px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.lx-edit h4 { margin: 0 0 8px; font-size: 12px; color: var(--lx-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.lx-edit-grid { display: grid; grid-template-columns: minmax(90px, 34%) 1fr; gap: 6px 10px; align-items: start; }
+.lx-edit-grid .k { padding-top: 5px; color: var(--lx-muted); font-size: 12.5px; }
+.lx-edit-grid input, .lx-edit-grid select, .lx-edit-grid textarea, .lx-edit-body { box-sizing: border-box; width: 100%; font: inherit; font-size: 13px; color: var(--ink);
+  background: var(--lx-card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; }
+.lx-edit-grid input[type="checkbox"] { width: auto; margin-top: 6px; }
+.lx-edit-grid textarea { resize: vertical; }
+.lx-edit-body { min-height: 180px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; resize: vertical; }
+.lx-edit-grid .saving { opacity: .6; }
+.lx-edit-grid .saved { border-color: var(--c-green, #4dab9a); }
+.lx-edit-grid .bad { border-color: var(--c-red, #e03e3e); }
+.lx-edit-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.lx-edit-text { margin-top: 8px; }
+.lx-dialog { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, #000 30%, transparent); }
+.lx-dialog-box { width: min(520px, calc(100vw - 32px)); padding: 16px 18px; background: var(--lx-card); color: var(--ink); border-radius: 12px; box-shadow: var(--shadow-lift, var(--shadow)); }
+.lx-dialog-box h3 { margin: 0 0 12px; font-size: 15px; }
+.lx-ghost { position: fixed; z-index: 85; pointer-events: none; opacity: .9; transform: rotate(1.5deg); box-shadow: var(--shadow-lift, var(--shadow)); }
+
+/* the record reader in the panel mode stands at the right edge of the page */
+.shell-main > .lx-reader.m-panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 12; }
+/* the panel's own bits the kit adds: the lens icon by the title, the bare block, the hint of keys */
+.lx-title-pic { margin-right: 6px; }
+.lx-bare { display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; font-size: 13px; }
+.panel-body .lx-hint.keys { margin-top: auto; padding: 12px 0 4px; border-top: 0; }
+.panel-section-content.sb { gap: 4px; }
+/* a canvas page: its dot grid also shows around the floating sheets */
+.shell-main:has(.is-canvas) { background-color: var(--canvas); background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1.2px); background-size: 20px 20px; }
+/* the preset row of the settings stands apart from the section above it by one hairline */
+.lx-secs:not(:empty) + .lx-settings > .panel-preset:first-child { border-top: 1px solid var(--border); padding-top: 12px; }
+
+/* A foldable region (fold: true/false on a canvas region): the title opens and folds it; folded, it shows a strip of
+   its pictures and the number of its cards, and its cards are not built until it is opened. */
+.lx-region.lx-foldable > .rh { cursor: pointer; user-select: none; }
+.lx-region.lx-foldable > .rh .t::after { content: "▾"; margin-left: 6px; font-size: .85em; color: var(--lx-muted); display: inline-block; transition: transform .15s; }
+.lx-region.lx-foldable.folded > .rh .t::after { transform: rotate(-90deg); }
+.lx-region.folded > .lx-rfold > :not(.lx-peek) { display: none; }
+.lx-region:not(.folded) > .lx-rfold > .lx-peek { display: none; }
+.lx-peek { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; padding: 6px 4px; border: 0; background: none;
+  font: inherit; color: var(--lx-muted); cursor: pointer; text-align: left; }
+.lx-peek img { width: 28px; height: 28px; flex: none; }
+.lx-peek .n { margin-left: 6px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--tline); background: var(--lx-card); font-size: 12px; white-space: nowrap; }
+.lx-peek:hover .n { color: var(--ink); border-color: var(--lx-muted); }
+/* the cards of an open foldable region are laid out only near the screen: thousands of cards stay smooth */
+.lx-rfold > .lx-cards { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+
+/* in the row layouts a card is as tall as its text: no fixed cells, no empty space at the bottom of a card;
+   cards side by side take the height of the tallest of them */
+.lx-rows .lx-cards.lx-sized { grid-auto-rows: auto; grid-auto-flow: row; align-items: stretch; }
+.lx-rows .lx-sized > .lx-card { grid-row: auto; height: auto; min-height: 0; }
+.lx-rows .lx-card.full .sub { -webkit-line-clamp: 4; }
+/* in the row layouts a medium card is a strip: a 56 px sticker on the left, the text takes the rest */
+.lx-rows .lx-card.sz-m.has-art, .lx-rows.lx-look-atlas .lx-card.sz-m.has-art { grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; padding: 12px 14px 12px 12px; align-content: start; }
+.lx-rows .lx-card.sz-m.has-art > .art { width: 56px; height: 56px; }
+.lx-rows .lx-card.sz-m .ttl, .lx-rows.lx-look-atlas .lx-card.sz-m .ttl { font-size: 14px; line-height: 1.3; }
+.lx-rows .lx-card.sz-m .sub, .lx-rows.lx-look-atlas .lx-card.sz-m .sub { font-size: 12px; line-height: 1.4; -webkit-line-clamp: 3; }
+.lx-rows .lx-card.sz-m.full .sub { -webkit-line-clamp: 5; }
+/* the sticker spans only the title, the text and the chips: an empty spanned row would add air under the text */
+.lx-rows .lx-card.has-art > .art { grid-row: 1 / span 2 !important; }
+.lx-rows .lx-card.has-art { grid-template-rows: auto auto auto; align-content: start; }
+.lx-rows .lx-card.has-art > .art { align-self: start; }
+
+/* ---- template measures: a map of measures (templates/measures.js, patterns/measures.md) ----
+   Tiers as faint bands, areas placed freely in them, a card per measure filled with the colour of the chosen fill
+   (status or a score) with a small shadow; scores as ten cells in ONE colour by level (red, yellow, green); effects as a
+   −5…+5 bar, green for plus and red for minus, hatched while expected. */
+.mx-viewport { position: relative; overflow: auto; background: var(--canvas, var(--bg)); background-image: radial-gradient(var(--canvas-dot, var(--line)) 1px, transparent 1px); background-size: 22px 22px; cursor: grab; }
+.mx-sizer { position: relative; }
+.mx-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.mx-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.mx-link { fill: none; stroke: color-mix(in srgb, var(--lx-muted) 45%, transparent); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+.mx-link-head { fill: color-mix(in srgb, var(--lx-muted) 55%, transparent); }
+.mx-link-label { position: absolute; transform: translate(-50%, -50%); padding: 3px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); font: 500 11.5px/1.2 var(--font); color: var(--lx-muted); }
+.mx-band { position: absolute; left: 24px; right: 24px; border-radius: 28px; background: color-mix(in srgb, var(--ink) 2%, transparent); }
+.mx-band[data-alt] { background: transparent; }
+.mx-tier { position: absolute; width: 250px; display: flex; flex-direction: column; gap: 4px; }
+.mx-tier-n { font: 700 64px/0.9 var(--font); letter-spacing: -0.03em; color: color-mix(in srgb, var(--lx-muted) 30%, var(--bg)); }
+.mx-tier-t { font: 650 22px/1.15 var(--font); color: var(--ink); }
+.mx-tier-s, .mx-tier-m { font: 400 13px/1.35 var(--font); color: var(--lx-muted); }
+.mx-tier-m { margin-top: 8px; font-size: 11.5px; }
+
+.mx-area { position: absolute; transition: opacity .2s; }
+.mx-area-box { height: 100%; box-sizing: border-box; padding: 16px 18px 18px; border-radius: var(--radius-lg, 12px); background: var(--ct); box-shadow: inset 0 3px 0 var(--cc), inset 0 0 0 1px color-mix(in srgb, var(--cc) 18%, transparent); }
+.mx-area-head { display: flex; align-items: center; gap: 10px; }
+.mx-area-icon { display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-size: 24px; line-height: 1; }
+.mx-area-icon .lx-glyph { width: 30px; height: 30px; }
+.mx-area-title { font: 650 18px/1.2 var(--font); color: var(--ink); }
+.mx-area-levels { font: 500 11px/1 var(--mono); color: var(--lx-muted); padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb, var(--lx-card) 70%, transparent); }
+.mx-area-count { font: 500 12px/1 var(--font); color: var(--lx-muted); }
+.mx-area-reserve { margin-left: auto; display: flex; align-items: center; gap: 7px; font: 500 11.5px/1 var(--font); color: var(--lx-muted); }
+.mx-bar { display: block; width: 80px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--lx-muted) 18%, transparent); overflow: hidden; }
+.mx-bar i { display: block; height: 100%; border-radius: 3px; background: var(--cc, var(--c)); }
+.mx-area-hint { margin: 6px 0 12px; font: 400 13px/1.45 var(--font); color: var(--lx-muted); }
+.mx-area[data-hot]::after, .mx-area[data-focus]::after { content: ""; position: absolute; inset: -12px; border-radius: 26px; pointer-events: none; border: 2px dashed color-mix(in srgb, var(--c-red) 55%, transparent); }
+.mx-area[data-focus]::after { border: 1.5px solid color-mix(in srgb, var(--c-red) 35%, transparent); }
+.mx-flag { position: absolute; top: -27px; right: 6px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; z-index: 1;
+  background: var(--c-red); color: var(--lx-card); font: 600 11.5px/1.2 var(--font); white-space: nowrap; }
+.mx-flag[data-kind="focus"] { background: var(--lx-card); color: var(--cf-red); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c-red) 45%, transparent); }
+
+.mx-cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.mx-card { --fill: var(--lx-muted); position: relative; box-sizing: border-box; flex: 1 1 calc(33.333% - 12px); min-width: 210px; max-width: var(--lx-card-max, 360px); display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border-radius: calc(var(--lx-radius, 8px) + 2px); cursor: pointer; text-align: left; color: var(--ink);
+  background: color-mix(in oklab, var(--fill) 24%, var(--lx-card));
+  box-shadow: var(--shadow), 0 3px 10px -4px color-mix(in srgb, var(--fill) 55%, transparent);
+  transition: opacity .2s, box-shadow .15s, transform .15s, background-color .25s; }
+.mx-card:hover { box-shadow: var(--shadow-lift), 0 8px 18px -6px color-mix(in srgb, var(--fill) 60%, transparent); transform: translateY(-1px); }
+.mx-card:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: 2px; }
+.mx-card[data-wide] { flex-basis: calc(50% - 12px); }
+.mx-card[data-compact] { flex-basis: calc(25% - 12px); min-width: 190px; gap: 7px; padding: 10px 12px; }
+.mx-stage[data-fill="status"] .mx-card[data-st="idea"] { background: color-mix(in oklab, var(--lx-muted) 13%, var(--lx-card)); }
+.mx-title { font: 600 13.5px/1.3 var(--font); overflow-wrap: anywhere; hyphens: auto; }
+.mx-card[data-wide] .mx-title { font-size: 15px; }
+.mx-card[data-compact] .mx-title { font-size: 12.5px; }
+.mx-note { font: 400 12px/1.42 var(--font); color: color-mix(in oklab, var(--ink) 62%, var(--fill)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mx-body { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }
+.mx-foot { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.mx-chip { padding: 2px 6px; border-radius: 5px; font: 500 10.5px/1.3 var(--font); color: var(--lx-muted); background: color-mix(in oklab, var(--lx-card) 70%, transparent); white-space: nowrap; }
+.mx-chip[data-mono] { font-family: var(--mono); }
+.mx-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 999px; white-space: nowrap;
+  background: var(--lx-card); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st) 40%, transparent); font: 600 10.5px/1.1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
+.mx-tag svg { color: var(--st); flex: none; }
+.mx-stage[data-fill="status"] .mx-tag { background: var(--st); color: var(--lx-card); box-shadow: none; }
+.mx-stage[data-fill="status"] .mx-tag svg { color: inherit; }
+.mx-stage[data-fill="status"] .mx-card[data-st="idea"] .mx-tag { background: var(--lx-card); color: var(--lx-muted); box-shadow: inset 0 0 0 1px var(--line); }
+
+.mx-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mx-score { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 4px; padding: 6px 7px 7px; border-radius: 6px; background: color-mix(in oklab, var(--lx-card) 78%, transparent); }
+.mx-score-k { font: 600 9.5px/1.2 var(--font); color: var(--lx-muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-score-k[data-short] { display: none; }
+@container (max-width: 330px) { .mx-score-k[data-full] { display: none; } .mx-score-k[data-short] { display: block; letter-spacing: 0; font-size: 9px; } .mx-score { padding: 6px 5px 7px 6px; } }
+.mx-score b { font: 700 17px/1 var(--font); color: color-mix(in oklab, var(--c) 78%, var(--ink)); font-variant-numeric: tabular-nums; }
+.mx-cells { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; margin-top: 3px; }
+.mx-cells i { height: 5px; border-radius: 1.5px; background: color-mix(in srgb, var(--lx-muted) 18%, transparent); }
+.mx-cells i[data-on] { background: var(--c); }
+.mx-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+.mx-badge { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 7px; border-radius: 999px; font: 600 10.5px/1.3 var(--font); color: var(--lx-muted);
+  background: color-mix(in oklab, var(--lx-card) 78%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+.mx-badge b { font-size: 12px; color: color-mix(in oklab, var(--c) 78%, var(--ink)); }
+.mx-effects { display: grid; gap: 3px; padding: 6px 7px 7px; border-radius: 6px; background: color-mix(in oklab, var(--lx-card) 78%, transparent); }
+.mx-effects-h { font: 600 9.5px/1.2 var(--font); color: var(--lx-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+.mx-eff { display: grid; grid-template-columns: 62px 1fr 22px; align-items: center; gap: 6px; font: 500 11px/1.2 var(--font); }
+.mx-eff b { text-align: right; font: 700 12px/1 var(--font); color: color-mix(in oklab, var(--c) 80%, var(--ink)); font-variant-numeric: tabular-nums; }
+.mx-dbar { display: grid; grid-template-columns: repeat(5, 1fr) 2px repeat(5, 1fr); gap: 2px; align-items: center; }
+.mx-dbar i { height: 7px; border-radius: 1.5px; background: color-mix(in srgb, var(--lx-muted) 15%, transparent); }
+.mx-dbar i[data-on] { background: var(--c); }
+.mx-dbar s { height: 11px; background: color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 1px; }
+.mx-effects[data-exp] .mx-dbar i[data-on] { background: repeating-linear-gradient(135deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 45%, transparent) 2px 4px); }
+.mx-text { margin: 0; font: 500 11.5px/1.38 var(--font); }
+.mx-kv { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; margin: 0; font: 500 11.5px/1.4 var(--font); }
+.mx-kv dt { color: var(--lx-muted); font-weight: 500; }
+.mx-kv dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mx-text i { font: 600 9.5px/1.6 var(--mono); font-style: normal; color: var(--lx-muted); text-transform: uppercase; margin-right: 5px; }
+.mx-card[data-compact] .mx-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mx-settled { margin-top: 16px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--cc) 30%, var(--line)); }
+.mx-settled-h { margin: 0 0 10px; font: 600 10.5px/1 var(--font); color: var(--lx-muted); text-transform: uppercase; letter-spacing: .05em; }
+.mx-card[data-dim], .mx-dot[data-dim] { opacity: .14; }
+.mx-area[data-dim] { opacity: .35; }
+.mx-settled[data-dim] { opacity: .2; }
+
+.mx-reg-groups { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+.mx-reg-group { display: flex; flex-direction: column; gap: 6px; max-width: 220px; }
+.mx-reg-h { font: 600 11px/1 var(--font); color: var(--lx-muted); text-transform: uppercase; letter-spacing: .04em; }
+.mx-reg-h b { color: var(--ink); margin-left: 4px; }
+.mx-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.mx-dot { width: 13px; height: 13px; padding: 0; border: 0; border-radius: 4px; background: var(--c); cursor: pointer; transition: opacity .2s, transform .1s; }
+.mx-dot:hover { transform: scale(1.35); }
+
+/* far zoom: the overview: tags, titles and score numbers, larger; the layout is redone */
+.mx-stage[data-far] :is(.mx-note, .mx-foot, .mx-text, .mx-effects, .mx-score-k, .mx-badges) { display: none; }
+.mx-stage[data-far] .mx-card { flex-basis: calc(50% - 12px); padding: 16px 18px 18px; gap: 12px; }
+.mx-stage[data-far] .mx-card[data-compact] { flex-basis: calc(33.333% - 12px); padding: 12px 14px; }
+.mx-stage[data-far] .mx-title { font-size: 25px; line-height: 1.18; }
+.mx-stage[data-far] .mx-card[data-wide] .mx-title { font-size: 29px; }
+.mx-stage[data-far] .mx-card[data-compact] .mx-title { font-size: 19px; }
+.mx-stage[data-far] .mx-tag { font-size: 17px; padding: 5px 12px 5px 9px; gap: 7px; }
+.mx-stage[data-far] .mx-tag svg { width: 18px; height: 18px; }
+.mx-stage[data-far] .mx-card[data-compact] .mx-tag { font-size: 0; padding: 6px; gap: 0; }
+.mx-stage[data-far] .mx-score b { font-size: 30px; }
+.mx-stage[data-far] .mx-cells i { height: 10px; }
+.mx-stage[data-far] .mx-area-title { font-size: 32px; }
+.mx-stage[data-far] .mx-area-icon, .mx-stage[data-far] .mx-area-icon .lx-glyph { width: 44px; height: 44px; font-size: 36px; }
+.mx-stage[data-far] .mx-area-hint { font-size: 20px; }
+.mx-stage[data-far] :is(.mx-area-levels, .mx-area-count, .mx-area-reserve) { font-size: 18px; }
+.mx-stage[data-far] .mx-area-reserve > span:first-child { display: none; }
+.mx-stage[data-far] .mx-area-reserve .mx-bar { width: 120px; height: 10px; }
+.mx-stage[data-far] .mx-link-label { font-size: 22px; padding: 6px 16px; }
+.mx-stage[data-far] .mx-tier-n { font-size: 110px; }
+.mx-stage[data-far] .mx-tier-t { font-size: 36px; }
+.mx-stage[data-far] :is(.mx-tier-s, .mx-tier-m) { font-size: 20px; }
+.mx-stage[data-far] .mx-flag { font-size: 20px; top: -44px; padding: 7px 16px; }
+.mx-stage[data-far] .mx-reg-h { font-size: 18px; }
+.mx-stage[data-far] .mx-dot { width: 20px; height: 20px; }
+.mx-stage[data-far] .mx-settled-h { font-size: 18px; }
+
+/* the side panel parts and the canvas controls */
+.mx-facts { display: grid; gap: 6px; }
+.mx-fact { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 9px 6px 11px; border-radius: 7px; background: var(--bg2); position: relative; overflow: hidden; }
+.mx-fact::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--lx-muted); }
+.mx-fact[data-tone="good"]::before { background: var(--c-green); }
+.mx-fact[data-tone="warn"]::before { background: var(--c-yellow); }
+.mx-fact[data-tone="bad"]::before { background: var(--c-red); }
+.mx-fact-k { font: 500 11.5px/1.3 var(--font); color: var(--lx-muted); }
+.mx-fact-v { font: 650 13px/1.3 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mx-fact-n { grid-column: 1 / -1; font: 400 11px/1.3 var(--font); color: var(--lx-muted); }
+.mx-count { font: 500 12px/1.2 var(--font); color: var(--lx-muted); margin-bottom: 8px; }
+.mx-st-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.mx-st-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--st, var(--lx-muted)) 16%, var(--lx-card)); color: var(--ink); font: 500 11.5px/1.2 var(--font); }
+.mx-st-chip svg { color: var(--st); }
+.mx-st-chip b { font-weight: 600; color: var(--lx-muted); }
+.mx-st-chip[aria-pressed="false"] { opacity: .4; }
+.mx-st-chip[data-all] { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.mx-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font: 500 12px/1.2 var(--font); color: var(--lx-muted); }
+.mx-legend { display: grid; gap: 5px; margin-top: 10px; font: 500 11.5px/1.25 var(--font); color: var(--lx-muted); }
+.mx-legend > div { display: flex; align-items: center; gap: 7px; }
+.mx-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.mx-legend-note { margin: 6px 0 0; font-size: 11px; line-height: 1.4; }
+.mx-reserve-p { margin: 0 0 10px; font: 400 11.5px/1.45 var(--font); color: var(--lx-muted); }
+.mx-reserve-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; width: calc(100% + 12px); padding: 5px 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: none;
+  cursor: pointer; text-align: left; color: var(--ink); font: 500 12px/1.25 var(--font); }
+.mx-reserve-row:hover { background: var(--wash); }
+.mx-reserve-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mx-reserve-row .mx-bar { grid-column: 1 / -1; width: auto; height: 5px; }
+.mx-minimap { position: absolute; left: calc(14px + var(--shell-room-left, 0px)); bottom: 14px; z-index: 4; width: 180px; height: 110px; border-radius: 10px; overflow: hidden; cursor: pointer;
+  background: var(--bg); box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.mx-minimap > b { position: absolute; border-radius: 2px; background: color-mix(in srgb, var(--c) 45%, var(--bg)); }
+.mx-minimap > i { position: absolute; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--lx-accent); background: color-mix(in srgb, var(--lx-accent) 8%, transparent); }
+.shell .shell-main > .mx-zoomctl, .mx-zoomctl { position: absolute; bottom: 14px; top: auto; height: auto; z-index: 4; }
+.shell .shell-main > .mx-minimap { height: 110px; top: auto; }
+@media (max-width: 900px) { .mx-minimap { display: none; } }
+
+/* NO LONG CARDS (owner, 2026-12-03): a card is never wider than --lx-card-max, in any lens, mode or layout.
+   A wider place gets more columns, not wider cards. This is the last rule of the kit on purpose and the test
+   test/card-width.test.ts refuses any rule that lets a card grow past it. */
+:root { --lx-card-max: 360px; }
+.lx-card { max-width: min(var(--lx-card-max), 100%) !important; }
+

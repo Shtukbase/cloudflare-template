@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <desc>The mark with fixed colours, for a favicon and for places that cannot set currentColor: graphite brackets at half tone, a raspberry square. At 16 px the brackets are thickened.</desc>
+  <g fill="none" stroke="#191919" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.5">
+    <path d="M15 31V23Q15 15 23 15H31"/>
+    <path d="M65 15H73Q81 15 81 23V31"/>
+    <path d="M81 65V73Q81 81 73 81H65"/>
+    <path d="M31 81H23Q15 81 15 73V65"/>
+  </g>
+  <rect x="30" y="30" width="36" height="36" rx="7" fill="#e04a72"/>
+</svg>

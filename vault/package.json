@@ -1,0 +1,20 @@
+{
+  "name": "shtukbase-vault",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "VAULT_KEY": {
+        "description": "The key of the owner: 24 characters or more, made by a password manager, by the Hub, or with `openssl rand -hex 32`. Keep it: it opens the vault and seals what is inside, and nobody can replace it for you."
+      }
+    }
+  }
+}

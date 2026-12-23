@@ -18,7 +18,13 @@ Run: `bun apps/standard/packages/layout-studio/test/fake-host.ts 4377` (add `CAC
 - Tabs: click focuses, × or middle-click closes. With the `tabs` setting off there is one view.
 - Split: the button in the top bar (or Alt-click) opens the right half; × on its header closes it.
   The focused side is the one last clicked (the shell watches `document.activeElement`); the crumbs,
-  the lens switch and the right panel follow it.
+  the lens switch and the right panel follow it. When the shell itself moves the focus to the other
+  half (a row of the left table that is already open on the right), the frame left behind is blurred.
+- Split divider: drag, arrow keys (16 px), Home or double-click for equal halves; each half stays at
+  least 240 px; the left half's share is kept in `localStorage['studio.splitRatio']`.
+- When the main area is narrower than 480 px, a split shows the focused half only; both tabs stay in
+  the strip to switch between them.
+- The tabs of both halves take the keyboard: Tab to one, Enter or Space to go to it.
 - Right panel: its own tab strip, one tab per panel contribution. Resize edge on its left: drag,
   arrow keys (16 px), Home or double-click resets to 320 px; limits 240..560 px and at least 480 px
   stay for the document; the width is kept in `localStorage['studio.panelWidth']`.
@@ -43,7 +49,8 @@ Run: `bun apps/standard/packages/layout-studio/test/fake-host.ts 4377` (add `CAC
   tabs, hover preloads, other lenses) goes to an LRU of 8.
 - A frame is swapped in after `shtuk.ready()` or 800 ms; until then the old one stays on screen.
 - Hovering a sidebar row or a lens tab preloads its frame.
-- The tree is polled every 5 s only while the page is visible and the sidebar shown; records are
+- On a phone (up to 640px) the sidebar is away at first; its button brings it over the page, a choice takes it away again.
+- Changes come by the stream of the space (`_events`); without one the tree is polled every 5 s, only while the page is visible and the sidebar shown; records are
   read only by lenses.
 
 ## Contract additions (proposed for apps/cloud/CONTRACT.md)

@@ -127,3 +127,54 @@
   --selection: rgba(82,156,202,.28);
   color-scheme: dark;
 }
+
+/* the names of the token contract (design-tokens) over the lens-kit names, for the lenses and components that read them; the
+ * bridge the other way is at the end of style-workspace. The contract asks for the colours in both schemes, so they stand twice. */
+:root {
+  --background: var(--bg); --foreground: var(--ink); --card: var(--lx-card); --card-foreground: var(--ink);
+  --popover: var(--lx-card); --popover-foreground: var(--ink); --primary: var(--lx-accent); --primary-foreground: #ffffff;
+  --secondary: var(--bg3); --secondary-foreground: var(--ink); --muted: var(--bg2); --muted-foreground: var(--lx-muted);
+  --accent: var(--wash); --accent-foreground: var(--ink); --destructive: var(--c-red);
+  --border: var(--line); --input: var(--line2); --ring: var(--lx-accent);
+  --chart-1: var(--lx-accent); --chart-2: var(--c-orange); --chart-3: var(--c-purple); --chart-4: var(--c-green); --chart-5: var(--c-pink);
+  --sidebar: var(--bg2); --sidebar-foreground: var(--lx-muted); --sidebar-primary: var(--ink); --sidebar-primary-foreground: var(--bg);
+  --sidebar-accent: var(--wash); --sidebar-accent-foreground: var(--ink); --sidebar-border: var(--line); --sidebar-ring: var(--lx-accent);
+  --radius: var(--lx-radius); --font-sans: var(--font); --font-mono: var(--mono); --font-display: var(--font);
+  --shadow-sm: var(--shadow); --shadow-md: var(--shadow); --shadow-lg: var(--shadow-lift);
+  --sb-hue-1: var(--c-gray); --sb-hue-1-soft: var(--cb-gray); --sb-hue-1-ink: var(--cf-gray); --sb-hue-1-tint: var(--ct-gray);
+  --sb-hue-2: var(--c-brown); --sb-hue-2-soft: var(--cb-brown); --sb-hue-2-ink: var(--cf-brown); --sb-hue-2-tint: var(--ct-brown);
+  --sb-hue-3: var(--c-orange); --sb-hue-3-soft: var(--cb-orange); --sb-hue-3-ink: var(--cf-orange); --sb-hue-3-tint: var(--ct-orange);
+  --sb-hue-4: var(--c-yellow); --sb-hue-4-soft: var(--cb-yellow); --sb-hue-4-ink: var(--cf-yellow); --sb-hue-4-tint: var(--ct-yellow);
+  --sb-hue-5: var(--c-green); --sb-hue-5-soft: var(--cb-green); --sb-hue-5-ink: var(--cf-green); --sb-hue-5-tint: var(--ct-green);
+  --sb-hue-6: var(--c-blue); --sb-hue-6-soft: var(--cb-blue); --sb-hue-6-ink: var(--cf-blue); --sb-hue-6-tint: var(--ct-blue);
+  --sb-hue-7: var(--c-purple); --sb-hue-7-soft: var(--cb-purple); --sb-hue-7-ink: var(--cf-purple); --sb-hue-7-tint: var(--ct-purple);
+  --sb-hue-8: var(--c-pink); --sb-hue-8-soft: var(--cb-pink); --sb-hue-8-ink: var(--cf-pink); --sb-hue-8-tint: var(--ct-pink);
+  --sb-hue-9: var(--c-red); --sb-hue-9-soft: var(--cb-red); --sb-hue-9-ink: var(--cf-red); --sb-hue-9-tint: var(--ct-red);
+  --sb-hue-10: var(--c-teal); --sb-hue-10-soft: var(--cb-teal); --sb-hue-10-ink: var(--cf-teal); --sb-hue-10-tint: var(--ct-teal);
+  --sb-hue-11: var(--c-default); --sb-hue-11-soft: var(--cb-default); --sb-hue-11-ink: var(--cf-default); --sb-hue-11-tint: var(--ct-default);
+  --sb-hue-12: var(--lx-accent); --sb-hue-12-soft: var(--accent-soft); --sb-hue-12-ink: var(--lx-accent); --sb-hue-12-tint: var(--accent-soft);
+}
+:root[data-theme="dark"] {
+  --background: var(--bg); --foreground: var(--ink); --card: var(--lx-card); --card-foreground: var(--ink);
+  --popover: var(--lx-card); --popover-foreground: var(--ink); --primary: var(--lx-accent); --primary-foreground: #ffffff;
+  --secondary: var(--bg3); --secondary-foreground: var(--ink); --muted: var(--bg2); --muted-foreground: var(--lx-muted);
+  --accent: var(--wash); --accent-foreground: var(--ink); --destructive: var(--c-red);
+  --border: var(--line); --input: var(--line2); --ring: var(--lx-accent);
+  --chart-1: var(--lx-accent); --chart-2: var(--c-orange); --chart-3: var(--c-purple); --chart-4: var(--c-green); --chart-5: var(--c-pink);
+  --sidebar: var(--bg2); --sidebar-foreground: var(--lx-muted); --sidebar-primary: var(--ink); --sidebar-primary-foreground: var(--bg);
+  --sidebar-accent: var(--wash); --sidebar-accent-foreground: var(--ink); --sidebar-border: var(--line); --sidebar-ring: var(--lx-accent);
+  --radius: var(--lx-radius); --font-sans: var(--font); --font-mono: var(--mono); --font-display: var(--font);
+  --shadow-sm: var(--shadow); --shadow-md: var(--shadow); --shadow-lg: var(--shadow-lift);
+  --sb-hue-1: var(--c-gray); --sb-hue-1-soft: var(--cb-gray); --sb-hue-1-ink: var(--cf-gray); --sb-hue-1-tint: var(--ct-gray);
+  --sb-hue-2: var(--c-brown); --sb-hue-2-soft: var(--cb-brown); --sb-hue-2-ink: var(--cf-brown); --sb-hue-2-tint: var(--ct-brown);
+  --sb-hue-3: var(--c-orange); --sb-hue-3-soft: var(--cb-orange); --sb-hue-3-ink: var(--cf-orange); --sb-hue-3-tint: var(--ct-orange);
+  --sb-hue-4: var(--c-yellow); --sb-hue-4-soft: var(--cb-yellow); --sb-hue-4-ink: var(--cf-yellow); --sb-hue-4-tint: var(--ct-yellow);
+  --sb-hue-5: var(--c-green); --sb-hue-5-soft: var(--cb-green); --sb-hue-5-ink: var(--cf-green); --sb-hue-5-tint: var(--ct-green);
+  --sb-hue-6: var(--c-blue); --sb-hue-6-soft: var(--cb-blue); --sb-hue-6-ink: var(--cf-blue); --sb-hue-6-tint: var(--ct-blue);
+  --sb-hue-7: var(--c-purple); --sb-hue-7-soft: var(--cb-purple); --sb-hue-7-ink: var(--cf-purple); --sb-hue-7-tint: var(--ct-purple);
+  --sb-hue-8: var(--c-pink); --sb-hue-8-soft: var(--cb-pink); --sb-hue-8-ink: var(--cf-pink); --sb-hue-8-tint: var(--ct-pink);
+  --sb-hue-9: var(--c-red); --sb-hue-9-soft: var(--cb-red); --sb-hue-9-ink: var(--cf-red); --sb-hue-9-tint: var(--ct-red);
+  --sb-hue-10: var(--c-teal); --sb-hue-10-soft: var(--cb-teal); --sb-hue-10-ink: var(--cf-teal); --sb-hue-10-tint: var(--ct-teal);
+  --sb-hue-11: var(--c-default); --sb-hue-11-soft: var(--cb-default); --sb-hue-11-ink: var(--cf-default); --sb-hue-11-tint: var(--ct-default);
+  --sb-hue-12: var(--lx-accent); --sb-hue-12-soft: var(--accent-soft); --sb-hue-12-ink: var(--lx-accent); --sb-hue-12-tint: var(--accent-soft);
+}

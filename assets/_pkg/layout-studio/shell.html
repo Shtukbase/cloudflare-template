@@ -16,13 +16,18 @@
     }
     try {
       t = localStorage.getItem('lx-theme'); w = localStorage.getItem('studio.panelWidth'); s = localStorage.getItem('studio.sidebarWidth');
-      if (localStorage.getItem('shtuk.sideHidden') === '1') r.setAttribute('data-side-hidden', '');
+      var sideHidden = localStorage.getItem('shtuk.sideHidden');
+      if (sideHidden === '1' || matchMedia('(max-width: 640px)').matches) {
+        r.setAttribute('data-side-hidden', '');
+      }
     } catch (e) {}
     if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
     if (t === 'dark') r.setAttribute('data-theme', 'dark');
     var k = null; try { k = localStorage.getItem('lx-skin'); } catch (e) {}
     if (k === 'calm' || k === 'desktop') r.setAttribute('data-skin', k); // Desktop by default, Calm when chosen
     if (w && +w > 0) r.style.setProperty('--st-panel-w', (+w) + 'px');
+    var half = 0; try { half = +localStorage.getItem('studio.splitRatio'); } catch (e) {}
+    if (half > 0 && half < 1) r.style.setProperty('--st-split', half * 100 + '%');
     if (s) r.setAttribute('data-side', s);
   })();
 </script>
@@ -31,6 +36,7 @@
 <link rel="stylesheet" href="/_pkg/layout-studio/shell.css">
 <link rel="preload" as="script" href="/_pkg/layout-basic/lens.js">
 <link rel="modulepreload" href="/_pkg/layout-studio/sidebar.js">
+
 </head>
 <body>
 <div class="lx-app st-app no-panel" id="app">
@@ -60,9 +66,11 @@
     <button class="lx-btn icon" id="theme" title="Тема" aria-label="Тема">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zm0 1.5v10a5 5 0 0 1 0-10z" fill="currentColor"/></svg>
     </button>
-    <a class="lx-btn st-spaces" href="settings/members" title="Пригласить людей">Участники</a>
-    <a class="lx-btn st-spaces" href="settings/tokens" title="Подключить агента: адрес MCP и ключи">Агенты</a>
-    <a class="lx-btn st-spaces" href="/spaces">Мои пространства</a>
+    <nav class="st-host-nav" aria-label="Space settings">
+      <a class="lx-btn st-spaces" href="settings/members" title="Пригласить людей">Участники</a>
+      <a class="lx-btn st-spaces" href="settings/tokens" title="Подключить агента: адрес MCP и ключи">Агенты</a>
+      <a class="lx-btn st-spaces" href="/spaces">Мои пространства</a>
+    </nav>
   </header>
   <div class="lx-body st-body">
     <nav class="st-side" id="side" aria-label="Пространство"></nav>
@@ -75,7 +83,9 @@
         <nav class="lx-crumbs" id="crumbs" aria-label="Путь к странице">
           <span class="lx-crumb st-space"><span class="t" id="space-name">&nbsp;</span></span>
         </nav>
-        <div class="st-stage" id="stage"><div class="st-empty" id="empty"></div></div>
+        <div class="st-stage" id="stage"><div class="st-empty" id="empty"></div>
+          <div class="st-splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Split divider" tabindex="0"></div>
+        </div>
       </div>
     </main>
     <div class="st-handle" id="handle" role="separator" aria-orientation="vertical" aria-label="Ширина правой панели" tabindex="0"></div>
@@ -86,5 +96,6 @@
   </div>
 </div>
 <script type="module" src="/_pkg/layout-studio/shell.js"></script>
+
 </body>
 </html>

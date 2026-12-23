@@ -1,0 +1,433 @@
+[
+ {
+  "id": "core",
+  "title": "Core",
+  "description": "What a page, a package and an action are, how a package and the lock are built, and which rules the tool that installs packages follows.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.2"
+   },
+   {
+    "text": "Norms",
+    "value": "14",
+    "color": "--sb-hue-1"
+   }
+  ]
+ },
+ {
+  "id": "shtukbase-basic",
+  "title": "Shtukbase Basic",
+  "description": "The standard package: installed with one command and gives an ordinary project — collections, a frame, layers, contours, lenses, an ontology, norms, tasks, decisions, questions to the owner and bugs.",
+  "big": true,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.2"
+   },
+   {
+    "text": "Packages",
+    "value": "12",
+    "color": "--sb-hue-9"
+   }
+  ]
+ },
+ {
+  "id": "collections",
+  "title": "Collections",
+  "description": "What a collection is: a folder of pages of one type and a page describing their fields. The kinds of fields on one page and three schema norms with checks: a relation points to a record of the right collection, a value is from the list, a required field is filled.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.1"
+   },
+   {
+    "text": "Norms",
+    "value": "3",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "3",
+    "color": "--sb-hue-6"
+   }
+  ]
+ },
+ {
+  "id": "project-frame",
+  "title": "Project frame",
+  "description": "What a project starts with: the home page, the page \"How the base is built\" and the health log. The other pages of the base's structure are brought by their own packages.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.0"
+   }
+  ]
+ },
+ {
+  "id": "norms",
+  "title": "Norms",
+  "description": "Where a project keeps its rules, principles, defaults, tenets and waivers, their contours, and checks for the form of the norms themselves.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.0"
+   },
+   {
+    "text": "Norms",
+    "value": "5",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "5",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "5",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "4",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "tasks",
+  "title": "Tasks",
+  "description": "Directions, initiatives and agent tasks with their contours; what counts as a task; checks that a task brings benefit to the product, is tied to an initiative and is closed properly.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.0"
+   },
+   {
+    "text": "Norms",
+    "value": "3",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "3",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "3",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "2",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "decisions",
+  "title": "Decisions",
+  "description": "A collection of decisions with a contour; checks that an accepted decision is recorded with an author, a date and a subject, and that decisions are changed by replacement, not by rewriting.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.0"
+   },
+   {
+    "text": "Norms",
+    "value": "2",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "2",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "1",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "owner-questions-and-tasks",
+  "title": "Owner questions and tasks",
+  "description": "Questions to the owner and tasks done by a person, not an agent, with their contours; a check that a provisional decision is marked and waits for an answer.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.0"
+   },
+   {
+    "text": "Norms",
+    "value": "1",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "1",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "2",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "2",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "common-ontology",
+  "title": "Common ontology",
+  "description": "A project's ontology on one map: what layers it consists of, how the layers are linked and by what laws. The ontology page, the ontology of the \"Base structure\" layer and the build of two ontology lenses.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.1"
+   }
+  ]
+ },
+ {
+  "id": "bugs",
+  "title": "Bugs",
+  "description": "A collection of bugs with a contour and a page on what counts as a bug.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.0"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "1",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "contours",
+  "title": "Contours",
+  "description": "What a contour is: the life cycle of one kind of record: states, the moves between them and the conditions of the moves. A collection of all contours of the project and three norms with checks: a state is from the contour, a contour is connected as a whole, a move is only an allowed one.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.0"
+   },
+   {
+    "text": "Norms",
+    "value": "3",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "3",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   }
+  ]
+ },
+ {
+  "id": "lenses",
+  "title": "Lenses",
+  "description": "What a lens is — HTML built from the markdown of a base — and which templates exist. The lens kit lies in the package; the style and the skins (\"Kit\", \"Draft\") are in the package kit-style. Actions to build, check and show lenses; the service lenses \"Project packages\" and \"Project checks\".",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.3.3"
+   },
+   {
+    "text": "Lenses",
+    "value": "2",
+    "color": "--sb-hue-3"
+   }
+  ]
+ },
+ {
+  "id": "layers",
+  "title": "Layers",
+  "description": "What a project layer is and what it consists of, the \"Where things lie\" map and the norm \"one kind of record, one place\" with a check.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.2.0"
+   },
+   {
+    "text": "Norms",
+    "value": "1",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "1",
+    "color": "--sb-hue-6"
+   }
+  ]
+ },
+ {
+  "id": "human-approves",
+  "title": "Human approves",
+  "description": "A gate on Claude Code hooks: an agent runs a command from the list (publishing, messages to people, history rewriting) only after a person's \"yes\" in an approval record; only a person writes the answer.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.0"
+   },
+   {
+    "text": "Norms",
+    "value": "2",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   }
+  ]
+ },
+ {
+  "id": "agents",
+  "title": "Agents",
+  "description": "Who works in the project: agent definitions (kind, runtime, model, effort, limits) and a check that a definition can be repeated. The base of the factory packages: automations, runs, alarms.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.1"
+   },
+   {
+    "text": "Norms",
+    "value": "1",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "1",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   }
+  ]
+ },
+ {
+  "id": "factory-alarms",
+  "title": "Factory alarms",
+  "description": "Alarms raised by the factory watchers, with a contour (open → closed or false): raise and close actions without duplicates, checks that an alarm says what fired and how it ended, and that a watcher has one open alarm.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.1"
+   },
+   {
+    "text": "Norms",
+    "value": "2",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "2",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "1",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "run-log",
+  "title": "Run log",
+  "description": "A log of factory runs with a contour: what was run, who woke it, the start and the end, the proof or the reason; the actions start and finish write a run, the checks verify that a run is recorded whole and its end is explained.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.1"
+   },
+   {
+    "text": "Norms",
+    "value": "2",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "2",
+    "color": "--sb-hue-6"
+   },
+   {
+    "text": "Collections",
+    "value": "1",
+    "color": "--sb-hue-8"
+   },
+   {
+    "text": "Contours",
+    "value": "1",
+    "color": "--sb-hue-11"
+   }
+  ]
+ },
+ {
+  "id": "schedule",
+  "title": "Schedule",
+  "description": "Automations on a schedule (cron, every, at): a tick finds who is due by the run log, holds the limits and runs the reaction, an agent through a harness or an action; a crontab line and a launchd plist for the owner; a check that the schedule can run without a person.",
+  "big": false,
+  "chips": [
+   {
+    "mono": true,
+    "text": "v0.1.0"
+   },
+   {
+    "text": "Norms",
+    "value": "1",
+    "color": "--sb-hue-1"
+   },
+   {
+    "text": "Checks",
+    "value": "1",
+    "color": "--sb-hue-6"
+   }
+  ]
+ }
+]

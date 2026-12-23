@@ -1,0 +1,481 @@
+/* The fonts of the Shtukbase style, shipped with the package in fonts/. All three are free under the
+   SIL Open Font License 1.1; the licence of each is beside it (fonts/OFL-*.txt).
+     Onest      text (--font-sans)
+     Outfit     the wordmark and large titles (--font-display), weight 500-700
+     Geist Mono code (--font-mono)
+   Nothing here asks a font service: a page draws in these fonts with the network off.
+
+   The variable fonts of the Google Fonts repository (github.com/google/fonts, ofl/) are fonts/<name>-Variable.ttf,
+   unchanged, for programs that need a whole font. A page loads the .woff2 beside them: the same letters cut by script
+   with the weights 400-700, so English text costs 24 KB instead of 193 (fontTools: instancer wght=400:700, then
+   pyftsubset --flavor=woff2 --no-hinting --layout-features=kern,liga,calt,ccmp,locl,mark,mkmk,tnum,case
+   --unicodes=<the unicode-range below>).
+
+   "Onest Fallback" and "Outfit Fallback" are Arial stretched to the widths and heights of the real font: the text
+   stands where it will stand, and nothing moves when the font arrives. */
+@font-face {
+  font-family: "Onest";
+  src: url("fonts/Onest-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20BC, U+20BE-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Onest";
+  src: url("fonts/Onest-cyrillic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F;
+}
+@font-face {
+  font-family: "Onest";
+  src: url("fonts/Onest-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2116, U+2122, U+2190-2193, U+2212, U+2215, U+2318, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("fonts/Outfit-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20BC, U+20BE-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("fonts/Outfit-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2116, U+2122, U+2190-2193, U+2212, U+2215, U+2318, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20BC, U+20BE-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-cyrillic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2116, U+2122, U+2190-2193, U+2212, U+2215, U+2318, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Onest Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 106.02%;
+  ascent-override: 91.49%;
+  descent-override: 28.77%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Outfit Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Neue Bold");
+  size-adjust: 93.73%;
+  ascent-override: 106.69%;
+  descent-override: 27.74%;
+  line-gap-override: 0%;
+  /* The letters Outfit has. It has no Cyrillic, and those titles are drawn in the next font of the list, Onest. */
+  unicode-range: U+0000-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2000-206F, U+20A0-20C0, U+2113, U+2116, U+2122, U+2190-2193, U+2212, U+2215, U+2318, U+2C60-2C7F, U+A720-A7FF, U+FEFF, U+FFFD;
+}
+
+/* Built from design/shtukbase-style/tokens.json and design/shtukbase-style/tokens.dark.json by `shtuk run design-tokens build`. Do not edit: edit the tokens and build again. */
+:root {
+  --background: #ffffff;
+  --foreground: var(--sb-graphite);
+  --card: #ffffff;
+  --card-foreground: var(--sb-graphite);
+  --popover: #ffffff;
+  --popover-foreground: var(--sb-graphite);
+  --primary: var(--sb-graphite);
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1ef;
+  --secondary-foreground: var(--sb-graphite);
+  --muted: #f1f1ef;
+  --muted-foreground: #6a6964;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--sb-hue-2);
+  --border: var(--sb-mist);
+  --input: #dcdbd6;
+  --ring: #55534e;
+  --chart-1: var(--sb-hue-1);
+  --chart-2: var(--sb-hue-9);
+  --chart-3: var(--sb-hue-6);
+  --chart-4: #e27400;
+  --chart-5: var(--sb-hue-11);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--sb-graphite);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #ebebe9;
+  --sidebar-accent-foreground: var(--sb-graphite);
+  --sidebar-border: var(--sb-mist);
+  --sidebar-ring: #55534e;
+  --radius: 8px;
+  --font-sans: Onest, "Onest Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: Outfit, "Outfit Fallback", Onest, system-ui, sans-serif;
+  --shadow-sm: var(--sb-edge);
+  --shadow-md: var(--sb-shadow-lift);
+  --shadow-lg: var(--sb-shadow-sheet);
+  --sb-graphite: #191919;
+  --sb-stone: #787774;
+  --sb-mist: #e9e9e7;
+  --sb-paper: #fbfbfa;
+  --sb-accent: var(--sb-hue-1);
+  --sb-hue-1: #e04a72;
+  --sb-hue-2: #e85339;
+  --sb-hue-3: #ef7f16;
+  --sb-hue-4: #f0ad15;
+  --sb-hue-5: #61b341;
+  --sb-hue-6: #01a26f;
+  --sb-hue-7: #0ca4a0;
+  --sb-hue-8: #05a0cf;
+  --sb-hue-9: #2383e2;
+  --sb-hue-10: #5b64db;
+  --sb-hue-11: #975cdc;
+  --sb-hue-12: #cf4eb6;
+  --sb-hue-1-tint: #fef1f3;
+  --sb-hue-1-soft: #fedadf;
+  --sb-hue-1-ink: #c30e54;
+  --sb-hue-2-tint: #fef2ef;
+  --sb-hue-2-soft: #ffdbd4;
+  --sb-hue-2-ink: #c71700;
+  --sb-hue-3-tint: #fef3eb;
+  --sb-hue-3-soft: #feddc8;
+  --sb-hue-3-ink: #9f4c00;
+  --sb-hue-4-tint: #fdf4e5;
+  --sb-hue-4-soft: #f8e1bc;
+  --sb-hue-4-ink: #935600;
+  --sb-hue-5-tint: #eef9eb;
+  --sb-hue-5-soft: #d3eecb;
+  --sb-hue-5-ink: #2b7500;
+  --sb-hue-6-tint: #e9faf1;
+  --sb-hue-6-soft: #c5f1d9;
+  --sb-hue-6-ink: #00744d;
+  --sb-hue-7-tint: #e5faf9;
+  --sb-hue-7-soft: #bbf1ee;
+  --sb-hue-7-ink: #00726f;
+  --sb-hue-8-tint: #e9f8ff;
+  --sb-hue-8-soft: #c4ecff;
+  --sb-hue-8-ink: #006e91;
+  --sb-hue-9-tint: #eff6ff;
+  --sb-hue-9-soft: #d3e7ff;
+  --sb-hue-9-ink: #0064c2;
+  --sb-hue-10-tint: #f2f5ff;
+  --sb-hue-10-soft: #dde3fe;
+  --sb-hue-10-ink: #4f54d7;
+  --sb-hue-11-tint: #f7f3fe;
+  --sb-hue-11-soft: #eadefe;
+  --sb-hue-11-ink: #843ecc;
+  --sb-hue-12-tint: #fef0fa;
+  --sb-hue-12-soft: #fdd7f3;
+  --sb-hue-12-ink: #b1199a;
+  --sb-soft: color(srgb 0.09804 0.09804 0.09804 / 0.04);
+  --sb-press: color(srgb 0.09804 0.09804 0.09804 / 0.09);
+  --sb-edge: 0px 0px 0px 0.75px color(srgb 0.05882 0.05882 0.05882 / 0.15), 0px 0px 1.5px 0px color(srgb 0.05882 0.05882 0.05882 / 0.03), 0px 0px 8px 0px color(srgb 0.05882 0.05882 0.05882 / 0.05);
+  --sb-shadow-lift: 0px 0px 0px 0.75px color(srgb 0.05882 0.05882 0.05882 / 0.195), 0px 0px 1.5px 0px color(srgb 0.05882 0.05882 0.05882 / 0.039), 0px 0px 12px 0px color(srgb 0.05882 0.05882 0.05882 / 0.075);
+  --sb-shadow-sheet: 0px 0px 0px 1px color(srgb 0.05882 0.05882 0.05882 / 0.06), 0px 0px 2px 0px color(srgb 0.05882 0.05882 0.05882 / 0.07), 0px 0px 10px 0px color(srgb 0.05882 0.05882 0.05882 / 0.1);
+  --sb-glow: 0px 0px 0px 1px color(srgb 0.87843 0.2902 0.44706 / 0.3), 0px 0px 8px 0px color(srgb 0.87843 0.2902 0.44706 / 0.22);
+  --sb-ease: cubic-bezier(0.2, 0, 0, 1);
+  --sb-dur: 180ms;
+  --sb-option-gray: var(--muted-foreground);
+  --sb-option-gray-soft: var(--muted);
+  --sb-option-gray-ink: var(--foreground);
+  --sb-option-brown: var(--sb-hue-3-ink);
+  --sb-option-brown-soft: var(--sb-hue-3-soft);
+  --sb-option-brown-ink: var(--sb-hue-3-ink);
+  --sb-option-orange: var(--sb-hue-3);
+  --sb-option-orange-soft: var(--sb-hue-3-soft);
+  --sb-option-orange-ink: var(--sb-hue-3-ink);
+  --sb-option-yellow: var(--sb-hue-4);
+  --sb-option-yellow-soft: var(--sb-hue-4-soft);
+  --sb-option-yellow-ink: var(--sb-hue-4-ink);
+  --sb-option-green: var(--sb-hue-6);
+  --sb-option-green-soft: var(--sb-hue-6-soft);
+  --sb-option-green-ink: var(--sb-hue-6-ink);
+  --sb-option-teal: var(--sb-hue-7);
+  --sb-option-teal-soft: var(--sb-hue-7-soft);
+  --sb-option-teal-ink: var(--sb-hue-7-ink);
+  --sb-option-blue: var(--sb-hue-9);
+  --sb-option-blue-soft: var(--sb-hue-9-soft);
+  --sb-option-blue-ink: var(--sb-hue-9-ink);
+  --sb-option-purple: var(--sb-hue-11);
+  --sb-option-purple-soft: var(--sb-hue-11-soft);
+  --sb-option-purple-ink: var(--sb-hue-11-ink);
+  --sb-option-pink: var(--sb-hue-12);
+  --sb-option-pink-soft: var(--sb-hue-12-soft);
+  --sb-option-pink-ink: var(--sb-hue-12-ink);
+  --sb-option-red: var(--sb-hue-2);
+  --sb-option-red-soft: var(--sb-hue-2-soft);
+  --sb-option-red-ink: var(--sb-hue-2-ink);
+  --sb-option-default: var(--sb-option-gray);
+  --sb-option-default-soft: var(--sb-option-gray-soft);
+  --sb-option-default-ink: var(--sb-option-gray-ink);
+}
+
+.dark, [data-theme="dark"] {
+  --background: #191919;
+  --foreground: #f5f5f4;
+  --card: #202020;
+  --card-foreground: #f5f5f4;
+  --popover: #262626;
+  --popover-foreground: #f5f5f4;
+  --primary: #f5f5f4;
+  --primary-foreground: #191919;
+  --secondary: #2a2a2a;
+  --secondary-foreground: #f5f5f4;
+  --muted: #2a2a2a;
+  --muted-foreground: #a3a29e;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--sb-hue-2);
+  --border: #333333;
+  --input: #3d3d3d;
+  --ring: #bdbbb5;
+  --chart-1: var(--sb-hue-1);
+  --chart-2: var(--sb-hue-9);
+  --chart-3: var(--sb-hue-6);
+  --chart-4: var(--sb-hue-3);
+  --chart-5: var(--sb-hue-11);
+  --sidebar: var(--background);
+  --sidebar-foreground: #f5f5f4;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #303030;
+  --sidebar-accent-foreground: #f5f5f4;
+  --sidebar-border: #333333;
+  --sidebar-ring: #bdbbb5;
+  --shadow-sm: var(--sb-edge);
+  --shadow-md: var(--sb-shadow-lift);
+  --shadow-lg: var(--sb-shadow-sheet);
+  --sb-mist: #333333;
+  --sb-paper: #141414;
+  --sb-accent: var(--sb-hue-1);
+  --sb-hue-1: #f55e84;
+  --sb-hue-2: #fe674c;
+  --sb-hue-3: #ff9646;
+  --sb-hue-4: #ffbe3f;
+  --sb-hue-5: #74c655;
+  --sb-hue-6: #2eb581;
+  --sb-hue-7: #33b7b3;
+  --sb-hue-8: #30b3e3;
+  --sb-hue-9: #3a96f6;
+  --sb-hue-10: #6c76f0;
+  --sb-hue-11: #a96ff1;
+  --sb-hue-12: #e461ca;
+  --sb-hue-1-tint: #332126;
+  --sb-hue-1-soft: #522b35;
+  --sb-hue-1-ink: #ff8aa2;
+  --sb-hue-2-tint: #34221f;
+  --sb-hue-2-soft: #552d26;
+  --sb-hue-2-ink: #ff907a;
+  --sb-hue-3-tint: #35281e;
+  --sb-hue-3-soft: #553a25;
+  --sb-hue-3-ink: #ff943d;
+  --sb-hue-4-tint: #352d1e;
+  --sb-hue-4-soft: #554423;
+  --sb-hue-4-ink: #efaa00;
+  --sb-hue-5-tint: #242e20;
+  --sb-hue-5-soft: #314629;
+  --sb-hue-5-ink: #73cf4f;
+  --sb-hue-6-tint: #1c2c25;
+  --sb-hue-6-soft: #1e4234;
+  --sb-hue-6-ink: #3bd197;
+  --sb-hue-7-tint: #1c2c2b;
+  --sb-hue-7-soft: #204241;
+  --sb-hue-7-ink: #36ccc8;
+  --sb-hue-8-tint: #1c2b31;
+  --sb-hue-8-soft: #1f414e;
+  --sb-hue-8-ink: #2dc5fa;
+  --sb-hue-9-tint: #1d2834;
+  --sb-hue-9-soft: #223a52;
+  --sb-hue-9-ink: #78b8ff;
+  --sb-hue-10-tint: #232433;
+  --sb-hue-10-soft: #2f3151;
+  --sb-hue-10-ink: #a0adff;
+  --sb-hue-11-tint: #2a2333;
+  --sb-hue-11-soft: #3e2f51;
+  --sb-hue-11-ink: #c69cff;
+  --sb-hue-12-tint: #31222e;
+  --sb-hue-12-soft: #4e2c47;
+  --sb-hue-12-ink: #ff79e5;
+  --sb-soft: color(srgb 0.96078 0.96078 0.95686 / 0.06);
+  --sb-press: color(srgb 0.96078 0.96078 0.95686 / 0.11);
+  --sb-edge: 0px 0px 0px 1px color(srgb 1 1 1 / 0.09), 0px 0px 1.5px 0px color(srgb 1 1 1 / 0.04), 0px 0px 16px 0px color(srgb 0 0 0 / 0.3);
+  --sb-shadow-lift: 0px 0px 0px 1px color(srgb 1 1 1 / 0.13), 0px 0px 1.5px 0px color(srgb 1 1 1 / 0.06), 0px 0px 20px 0px color(srgb 0 0 0 / 0.4);
+  --sb-shadow-sheet: 0px 0px 0px 1px color(srgb 1 1 1 / 0.1), 0px 0px 2px 0px color(srgb 1 1 1 / 0.05), 0px 0px 12px 0px color(srgb 0 0 0 / 0.45);
+  --sb-glow: 0px 0px 0px 1px color(srgb 0.96078 0.36863 0.51765 / 0.4), 0px 0px 8px 0px color(srgb 0.96078 0.36863 0.51765 / 0.28);
+  --sb-option-gray: var(--muted-foreground);
+  --sb-option-gray-soft: var(--muted);
+  --sb-option-gray-ink: var(--foreground);
+  --sb-option-brown: var(--sb-hue-3-ink);
+  --sb-option-brown-soft: var(--sb-hue-3-soft);
+  --sb-option-brown-ink: var(--sb-hue-3-ink);
+  --sb-option-orange: var(--sb-hue-3);
+  --sb-option-orange-soft: var(--sb-hue-3-soft);
+  --sb-option-orange-ink: var(--sb-hue-3-ink);
+  --sb-option-yellow: var(--sb-hue-4);
+  --sb-option-yellow-soft: var(--sb-hue-4-soft);
+  --sb-option-yellow-ink: var(--sb-hue-4-ink);
+  --sb-option-green: var(--sb-hue-6);
+  --sb-option-green-soft: var(--sb-hue-6-soft);
+  --sb-option-green-ink: var(--sb-hue-6-ink);
+  --sb-option-teal: var(--sb-hue-7);
+  --sb-option-teal-soft: var(--sb-hue-7-soft);
+  --sb-option-teal-ink: var(--sb-hue-7-ink);
+  --sb-option-blue: var(--sb-hue-9);
+  --sb-option-blue-soft: var(--sb-hue-9-soft);
+  --sb-option-blue-ink: var(--sb-hue-9-ink);
+  --sb-option-purple: var(--sb-hue-11);
+  --sb-option-purple-soft: var(--sb-hue-11-soft);
+  --sb-option-purple-ink: var(--sb-hue-11-ink);
+  --sb-option-pink: var(--sb-hue-12);
+  --sb-option-pink-soft: var(--sb-hue-12-soft);
+  --sb-option-pink-ink: var(--sb-hue-12-ink);
+  --sb-option-red: var(--sb-hue-2);
+  --sb-option-red-soft: var(--sb-hue-2-soft);
+  --sb-option-red-ink: var(--sb-hue-2-ink);
+  --sb-option-default: var(--sb-option-gray);
+  --sb-option-default-soft: var(--sb-option-gray-soft);
+  --sb-option-default-ink: var(--sb-option-gray-ink);
+}
+
+/* Shtukbase style: what the tokens alone do not give. Load after tokens.css (and fonts.css).
+   Only var(--…) of the token contract: change the style by changing tokens.css. Every shadow here is even on all sides (SBS-R04).
+   --sb-area is the colour of the area a card or group sits in; it defaults to the primary colour. */
+
+/* A narrow place breaks a long word by its syllables, and never "ap-pear". */
+:root { --sb-area: var(--primary); hyphenate-limit-chars: 14 5 5; }
+
+/* What the browser draws itself, the icon of a date field and a scroll bar, follows the theme. */
+:root, [data-theme="light"] { color-scheme: light; }
+.dark, [data-theme="dark"] { color-scheme: dark; }
+
+/* ---- the document and the canvas ------------------------------------------------------------------------------ */
+
+/* The document is white (SBS-R01). */
+.sb-doc { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+
+/* The dotted canvas: maps, lenses, boards, the hero of a site. Not for text and forms. */
+.sb-canvas {
+  background: radial-gradient(circle, color-mix(in srgb, var(--foreground) 14%, transparent) 1.1px, transparent 1.3px) 0 0 / 22px 22px, var(--background);
+}
+
+/* ---- group backgrounds: the background of an area, a section or a group of cards --------------------------------- */
+
+.sb-bg-paper { background: color-mix(in srgb, var(--foreground) 2%, var(--background)); }
+.sb-bg-tint { background: color-mix(in srgb, var(--sb-area) 4%, var(--background)); }
+.sb-bg-fade { background: linear-gradient(color-mix(in srgb, var(--sb-area) 8%, var(--background)), var(--background) 220px); }
+.sb-bg-dots { background: radial-gradient(circle, color-mix(in srgb, var(--foreground) 13%, transparent) 0.9px, transparent 1.3px) 0 0 / 14px 14px, var(--background); }
+.sb-bg-dotsc { background: radial-gradient(circle, color-mix(in srgb, var(--sb-area) 38%, transparent) 0.9px, transparent 1.3px) 0 0 / 12px 12px, var(--background); }
+.sb-bg-grid {
+  background:
+    linear-gradient(color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--background);
+}
+.sb-bg-graph {
+  background:
+    linear-gradient(color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(color-mix(in srgb, var(--foreground) 2.8%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 2.8%, transparent) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--background);
+}
+.sb-bg-tintg {
+  background:
+    linear-gradient(color-mix(in srgb, var(--sb-area) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, color-mix(in srgb, var(--sb-area) 9%, transparent) 1px, transparent 1px) 0 0 / 18px 18px,
+    color-mix(in srgb, var(--sb-area) 3%, var(--background));
+}
+.sb-bg-lines { background: linear-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px) 0 0 / 100% 22px, var(--background); }
+
+/* ---- edges, shadows and glows: one shadow, even on all sides ------------------------------------------------------ */
+
+.sb-edge { box-shadow: var(--sb-edge); }
+.sb-sheet { box-shadow: var(--sb-shadow-sheet); }
+.sb-glow { box-shadow: var(--sb-glow), var(--sb-edge); }
+/* The same rim in the colour of the area. */
+.sb-glow-area {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--sb-area) 30%, transparent),
+    0 0 8px 0 color-mix(in srgb, var(--sb-area) 22%, transparent),
+    var(--sb-edge);
+}
+
+/* A card lifts by 1 px with a stronger edge on hover (identity: "almost flat, lift no more than 2 px"). */
+.sb-lift { box-shadow: var(--sb-edge); transition: box-shadow var(--sb-dur) var(--sb-ease), transform var(--sb-dur) var(--sb-ease); }
+.sb-lift:hover { box-shadow: var(--sb-shadow-lift); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+  .sb-lift { transition: none; }
+  .sb-lift:hover { transform: none; }
+}
+
+/* button: shadcn variants and sizes. The main one is black. Small: 28 px, 24 in the bar of a screen, 22 at the end of a row, 34 where it stands alone on a page; under a finger 36. Hover and press change only the colour and the shadow; the text never moves. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; box-sizing: border-box;
+  min-height: 28px; max-width: 100%; padding: 3px 10px; border: 0; border-radius: calc(var(--radius) - 2px);
+  font: 500 13px/1.25 var(--font-sans); text-align: center; overflow-wrap: anywhere; hyphens: auto; text-decoration: none; cursor: pointer; outline: none;
+  background: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 0 0 transparent;
+  transition: background-color var(--sb-dur, .18s) var(--sb-ease, ease), box-shadow var(--sb-dur, .18s) var(--sb-ease, ease), color var(--sb-dur, .18s) var(--sb-ease, ease);
+}
+.button svg { width: 15px; height: 15px; flex: none; }
+.button svg:not([stroke]) { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.button:is(:hover, [data-hover]):not(:disabled) { background: oklch(from var(--primary) calc(l + (.45 - l) * .22) c h); }
+.button:is(:focus-visible, [data-focus]) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent); }
+
+.button[data-variant="secondary"] { background: var(--secondary); color: var(--secondary-foreground); }
+.button[data-variant="secondary"]:is(:hover, [data-hover]):not(:disabled) { background: color-mix(in srgb, var(--foreground) 7%, var(--secondary)); }
+.button[data-variant="outline"] { background: var(--background); color: var(--foreground); box-shadow: var(--sb-edge, var(--shadow-sm)); }
+.button[data-variant="outline"]:is(:hover, [data-hover]):not(:disabled) { background: var(--background); box-shadow: var(--sb-shadow-lift, var(--shadow-md)); }
+.button[data-variant="outline"]:is(:focus-visible, [data-focus]) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent), var(--sb-edge, var(--shadow-sm)); }
+.button[data-variant="ghost"] { background: transparent; color: var(--foreground); }
+.button[data-variant="ghost"]:is(:hover, [data-hover]):not(:disabled) { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.button[data-variant="destructive"] { background: oklch(from var(--destructive) min(l, .58) c h); color: var(--destructive-foreground, oklch(from var(--destructive) 1 0 h)); }
+.button[data-variant="destructive"]:is(:hover, [data-hover]):not(:disabled) { background: oklch(from var(--destructive) min(l - .05, .53) c h); }
+.button[data-variant="destructive"]:is(:focus-visible, [data-focus]) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 30%, transparent); }
+.button[data-variant="link"] { background: transparent; color: var(--primary); min-height: 0; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); padding: 0; text-underline-offset: 4px; }
+.button[data-variant="link"]:is(:hover, [data-hover]):not(:disabled) { background: transparent; text-decoration-color: currentColor; }
+
+.button[data-size="sm"] { min-height: 24px; padding: 2px 8px; gap: 5px; font-size: 12px; border-radius: calc(var(--radius) - 3px); }
+.button[data-size="sm"] svg { width: 14px; height: 14px; }
+.button[data-size="xs"] { min-height: 22px; padding: 1px 8px; gap: 4px; font-size: 12px; border-radius: calc(var(--radius) - 2px); }
+.button[data-size="xs"] svg { width: 13px; height: 13px; }
+.button[data-size="lg"] { min-height: 34px; padding: 5px 14px; font-size: 14px; }
+.button[data-size="icon"] { width: 28px; height: 28px; padding: 0; overflow: hidden; }
+.button[data-variant="link"]:is([data-size="xs"], [data-size="sm"], [data-size="lg"], [data-size="icon"]) { min-height: 0; height: auto; width: auto; padding: 0; overflow: visible; }
+
+@media (pointer: coarse) {
+  .button:not([data-variant="link"]) { min-height: 36px; }
+  .button:is([data-size="xs"], [data-size="sm"]):not([data-variant="link"]) { min-height: 32px; }
+  .button[data-size="icon"]:not([data-variant="link"]) { width: 36px; height: 36px; }
+}
+
+.button:disabled { opacity: .5; cursor: default; }
+.button[data-status="loading"] { opacity: .8; cursor: progress; }
+.button[data-status="loading"]::before {
+  content: ""; width: 12px; height: 12px; flex: none; box-sizing: border-box; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent);
+  border-top: 1.5px solid currentColor; animation: button-spin .8s linear infinite;
+}
+@keyframes button-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .button[data-status="loading"]::before { animation: none; } }

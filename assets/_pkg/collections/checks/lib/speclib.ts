@@ -49,7 +49,8 @@ export class Project {
     if (!existsSync(this.root)) throw new Error(`no project folder: ${this.root}`);
   }
 
-  /** `{itemType: collection path}`. Collection pages are `<layer>.md` and `<layer>/<name>.md`, never deeper. */
+  /** `{itemType: collection path}`. Collection pages are `<layer>.md` and `<layer>/<name>.md`, never deeper. Of two
+   * collections of one type the one outside `archive/` is meant. */
   collections(): Record<string, string> {
     if (this.colls) return this.colls;
     const found: Record<string, string> = {};
@@ -61,7 +62,7 @@ export class Project {
         const t = /^itemType:\s*"?([A-Za-z]+)"?\s*$/m.exec(head)?.[1];
         if (!t || t === 'Collection') continue;
         const coll = '/' + path.slice(0, -3);
-        found[t] ??= coll;
+        if (!(t in found) || (found[t].startsWith('/archive/') && !coll.startsWith('/archive/'))) found[t] = coll;
         (this.allColls[t] ??= []).push(coll);
       }
     }

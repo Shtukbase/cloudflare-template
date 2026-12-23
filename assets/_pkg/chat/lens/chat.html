@@ -19,7 +19,8 @@
       });
       var pkg = hosted ? '/_pkg/' : '../../';
       document.write('<script src="' + pkg + 'layout-basic/lens.js"><\/script>' +
-        '<script src="' + pkg + 'llm-provider/llm.js"><\/script>');
+        '<script src="' + pkg + 'models-lite/llm.js"><\/script>' +
+        '<script src="' + pkg + 'reference-values/values.js"><\/script>');
     })();
   </script>
 </head>
@@ -38,6 +39,7 @@
       <label>Адрес провайдера<input data-field name="baseUrl" autocomplete="off" spellcheck="false"></label>
       <label>Модель<input data-field name="model" autocomplete="off" spellcheck="false"></label>
       <label>Ключ API<input data-field name="apiKey" type="password" autocomplete="off" spellcheck="false"></label>
+      <label>Язык ответов<select name="locale"><option value="">Автоматически</option><option value="ru">Русский</option><option value="en">English</option></select></label>
       <div class="chat-row"><button type="button" class="chat-btn chat-btn-primary" data-save>Сохранить</button><button type="button" class="chat-btn" data-cancel>Отмена</button></div>
     </div>
     <div class="chat-log" data-log aria-live="polite">

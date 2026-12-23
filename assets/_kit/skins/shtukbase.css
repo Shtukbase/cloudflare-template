@@ -44,8 +44,8 @@
   --c-orange: var(--sb-hue-3, #f0812e);
   --c-yellow: var(--sb-hue-4, #e0a11b);
   --c-green: var(--sb-hue-5, #3f9a55);
-  --c-blue: var(--sb-hue-2, #2383e2);
-  --c-purple: var(--sb-hue-10, #8e4ec6);
+  --c-blue: var(--sb-hue-9, #2383e2);
+  --c-purple: var(--sb-hue-11, #8e4ec6);
   --c-pink: var(--sb-hue-1, #e04a72);
   --c-red: var(--destructive, #dc4a40);
   --c-teal: var(--sb-hue-7, #1f9c96);

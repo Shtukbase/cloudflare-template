@@ -3,6 +3,8 @@
 // open tabs stay alive, closed ones go to an LRU. See README.md.
 import { groupSidebar } from './sidebar.js';
 
+import { fromLens, holdLens, isWriting, keepPlace, lensRequest, openOutside, watchChanges, watchTheme } from '../contract-layout/bridge.js';
+
 (function () {
   'use strict';
   var T0 = performance.now();
@@ -11,8 +13,10 @@ import { groupSidebar } from './sidebar.js';
   var POLL_MS = 5000;
   var PANEL_W = { rest: 320, least: 240, most: 560 };
   var MIN_DOC = 480;
+  var MIN_HALF = 240;          // of the split; shell.css holds the same limit
   var base = location.pathname.includes('/_pkg/')
     ? location.pathname.split('/_pkg/')[0] + '/' : new URL('.', location.href).pathname;
+  var layoutChoice = new URLSearchParams(location.search).get('layout');
   var lastKey = base === '/' ? 'studio.last' : 'studio.last:' + base;
   var groupKey = 'studio.sidebarGroups:' + base;
 
@@ -41,7 +45,7 @@ import { groupSidebar } from './sidebar.js';
   function api(action, params) {
     return fetch(base + '_api', {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(Object.assign({ do: action }, params || {}))
+      body: JSON.stringify(Object.assign({}, params || {}, { do: action }, action === 'space.info' && layoutChoice ? { layout: layoutChoice } : {}))
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && d.error != null) throw new Error(d.error);
       return d ? d.result : undefined;
@@ -138,17 +142,24 @@ import { groupSidebar } from './sidebar.js';
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   // Top bar, as the desktop: sidebar toggle (kept), back and forward through the browser history.
   $('side-btn').addEventListener('click', function () {
-    var root = document.documentElement, hide = !root.hasAttribute('data-side-hidden');
-    if (hide) root.setAttribute('data-side-hidden', ''); else root.removeAttribute('data-side-hidden');
-    try { localStorage.setItem('shtuk.sideHidden', hide ? '1' : '0'); } catch (e) {}
+    var hide = !document.documentElement.hasAttribute('data-side-hidden');
+    hideSide(hide);
+    // On a phone the sidebar lies over the page: that it was open says nothing about the next visit.
+    if (!narrow()) try { localStorage.setItem('shtuk.sideHidden', hide ? '1' : '0'); } catch (e) {}
   });
+  function narrow() { return !!window.matchMedia && matchMedia('(max-width: 640px)').matches; }
+  function hideSide(hide) { document.documentElement[hide ? 'setAttribute' : 'removeAttribute']('data-side-hidden', ''); }
   $('back-btn').addEventListener('click', function () { history.back(); });
   $('fwd-btn').addEventListener('click', function () { history.forward(); });
+  function applyTheme(next) {
+    if (next === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    postAll({ type: 'theme', skin: skin(), theme: next });
+  }
+  watchTheme(applyTheme);
   $('theme').addEventListener('click', function () {
     var next = theme() === 'dark' ? 'light' : 'dark';
-    if (next === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    applyTheme(next);
     try { localStorage.setItem('lx-theme', next); } catch (e) {}
-    postAll({ type: 'theme', skin: skin(), theme: next });
   });
 
   // ---------------------------------------------------------------- lenses
@@ -162,10 +173,18 @@ import { groupSidebar } from './sidebar.js';
     }
     return (info.lenses || []).filter(function (l) { return l.slot === 'panel'; });
   }
-  function kindOf(page) { return page && page.type === 'Collection' ? 'Collection' : 'Record'; }
   function lensesFor(path) {
-    var page = byPath.get(path), kind = kindOf(page);
-    return mainLenses().filter(function (l) { return l.for === kind; });
+    var page = byPath.get(path), type = page && page.type;
+    var of = function (kind) { return mainLenses().filter(function (l) { return l.for === kind; }); };
+    if (type === 'Collection') return of(type);
+    // A page is offered the lenses for its own type, then those for any page (`for: Page`, the reading one first), then the record's.
+    var own = !type || /^(Space|Page|Record)$/.test(type) ? [] : of(type);
+    // Of the lenses of any record the plain record page comes first: another one, a code editor say, is a choice.
+    var records = of('Record').sort(function (a, b) { return (b.id === 'record') - (a.id === 'record'); });
+    // One screen that a package offers for both is one tab.
+    var any = of('Page').filter(function (l) { return !own.some(function (o) { return o.package === l.package && o.file === l.file; }); })
+      .sort(function (a, b) { return (b.id === 'page') - (a.id === 'page'); });
+    return own.concat(any, records);
   }
   function pickLens(view) {
     var list = lensesFor(view.path);
@@ -202,15 +221,28 @@ import { groupSidebar } from './sidebar.js';
     // The bundled record renderer supplies safe external links that open as normal tabs.
     el.setAttribute('sandbox', lens.package === 'lenses-records' && lens.file === 'lens/record.html'
       ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts');
+    // Both only after a press of the person: slides on the whole screen, a drawing copied as a picture.
+    el.setAttribute('allow', 'fullscreen; clipboard-write');
     el.setAttribute('title', lens.title || lens.id);
     el.setAttribute('aria-hidden', 'true');
     el.tabIndex = -1;
     var f = { key: base + '#' + (++seq), base: base, el: el, ready: false, waiters: [], used: performance.now(),
       slot: null, lens: lens, path: path, t0: performance.now() };
-    el.src = lensSrc(lens, path);
+    holdLens(el, {
+      left: function (notice) { f.el = notice; markReady(f); },
+      again: function () { drop(f); render(); }
+    });
+    var source = lensSrc(lens, path);
+    if (window.shtukOfflineFrame) window.shtukOfflineFrame(el, source);
+    else el.src = source;
     (slot === 'P' ? pstage : stage).appendChild(el);
     frames.set(f.key, f);
     return f;
+  }
+  function drop(f) {
+    f.el.remove();
+    frames.delete(f.key);
+    Object.keys(current).forEach(function (slot) { if (current[slot] === f) current[slot] = null; });
   }
   function markReady(f) {
     if (f.ready) return;
@@ -240,14 +272,12 @@ import { groupSidebar } from './sidebar.js';
     var pinned = pinnedBases(), spare = [];
     frames.forEach(function (f) {
       if (f.slot || current.L === f || current.R === f || current.P === f) return;
-      if (pinned.has(f.base)) return;
+      if (pinned.has(f.base) || isWriting(f.el)) return;
       spare.push(f);
     });
     spare.sort(function (a, b) { return a.used - b.used; });
     while (spare.length > KEEP_SPARE) {
-      var f = spare.shift();
-      f.el.remove();
-      frames.delete(f.key);
+      drop(spare.shift());
     }
   }
   // Show frame f in slot (L, R or P). The old frame stays on screen until the new one has drawn.
@@ -266,6 +296,7 @@ import { groupSidebar } from './sidebar.js';
       f.el.removeAttribute('aria-hidden');
       current[slot] = f;
       f.used = performance.now();
+      if (slot !== 'P') keepPlace(prev, f);
       var ms = Math.round((performance.now() - t) * 10) / 10;
       if (slot !== 'P') {
         if (timings.firstOpen == null) {
@@ -290,36 +321,23 @@ import { groupSidebar } from './sidebar.js';
   // ---------------------------------------------------------------- messages from lenses
   window.addEventListener('message', function (event) {
     var f = frameBySource(event.source);
-    if (!f) return;
     var msg = event.data;
-    if (!msg || typeof msg !== 'object') return;
+    if (!f || !fromLens(f.el, msg)) return;
     if (msg.type === 'ready') { noteOwnViews(f, msg.ownViews); markReady(f); return; }
+    if (msg.type === 'at' && typeof msg.part === 'string') { f.at = msg.part; return; }
     var from = f.slot === 'R' ? 'R' : f.slot === 'L' ? 'L' : null;
     if (msg.type === 'open' && typeof msg.path === 'string') {
+      if (openOutside(msg.path, { active: Object.values(current).includes(f) })) return;
       if (from && from !== state.focus) state.focus = from;
       var fv = focusedView();
-      if (typeof msg.lens === 'string' && msg.lens && fv && fv.path === msg.path) { setLens(msg.lens); return; }
-      open(msg.path, msg.mode === 'tab' || msg.mode === 'split' ? msg.mode : 'here');
-    } else if (msg.type === 'call') {
-      var src = event.source;
-      api(msg.action, msg.params).then(function (result) {
-        src.postMessage({ type: 'reply', id: msg.id, result: result }, '*');
-        if (msg.action === 'records.write') afterWrite(msg.params && msg.params.path);
-        if (msg.action === 'packages.install' || msg.action === 'project.create') afterInstall();
-      }, function (err) {
-        src.postMessage({ type: 'reply', id: msg.id, error: String(err && err.message || err) }, '*');
+      var mode = msg.mode === 'tab' || msg.mode === 'split' ? msg.mode : 'here';
+      if (msg.lens && mode === 'here' && fv && fv.path === msg.path) setLens(msg.lens);
+      else open(msg.path, mode, typeof msg.lens === 'string' ? msg.lens : '');
+      // The heading goes after the page has drawn, and also to one that was open before.
+      if (typeof msg.part === 'string') frames.forEach(function (x) {
+        if (x.slot === state.focus && x.path === msg.path) onReady(x, function () { if (x.el.contentWindow) x.el.contentWindow.postMessage({ type: 'part', part: msg.part }, '*'); });
       });
-    } else if (msg.type === 'changed' && msg.what === 'packages') {
-      afterInstall();
-    } else if (msg.type === 'storage' && typeof msg.key === 'string') {
-      // Lens storage (lens.js shtuk.storage): sandboxed frames have none, the shell keeps it.
-      var k = 'shtuk.lens.' + (f.lens && f.lens.package) + '.' + msg.key, r = null;
-      try {
-        if ('value' in msg) localStorage.setItem(k, JSON.stringify(msg.value));
-        else { var s = localStorage.getItem(k); r = s == null ? null : JSON.parse(s); }
-      } catch (e) { /* blocked or full */ }
-      event.source.postMessage({ type: 'reply', id: msg.id, result: r }, '*');
-    }
+    } else lensRequest(event.source, msg, { api, pkg: f.lens && f.lens.package, active: Object.values(current).includes(f), afterWrite, afterInstall });
   });
   function afterWrite(path) { postAll({ type: 'changed', path: path }); refreshTree(); }
   // An install brings new lenses: read space.info again and redraw only what lists lenses.
@@ -360,6 +378,7 @@ import { groupSidebar } from './sidebar.js';
     if (state.split) q.set('s', enc(state.split));
     if (state.split && state.focus === 'R') q.set('f', 'R');
     if (state.ptab) q.set('p', state.ptab);
+    if (layoutChoice) q.set('layout', layoutChoice);
     var s = q.toString();
     return base + (s ? '?' + s.replace(/%2F/g, '/').replace(/%3A/g, ':') : '');
   }
@@ -368,30 +387,40 @@ import { groupSidebar } from './sidebar.js';
     if (url !== location.pathname + location.search) {
       if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
     }
+    if (layoutChoice) return;
     try { localStorage.setItem(lastKey, url.slice(base.length)); } catch (e) {}
   }
-  window.addEventListener('popstate', function () { state = readUrl(location.search); render(); });
+  window.addEventListener('popstate', function () { state = readUrl(location.search); releaseFrame(); render(); });
 
   // ---------------------------------------------------------------- navigation
   function focusedView() { return state.focus === 'R' && state.split ? state.split : state.tabs[state.active] || null; }
   // mode: 'here' (the focused side's current tab), 'tab' (new tab), 'split' (the right side).
-  function open(path, mode) {
+  function open(path, mode, lens) {
     var i = state.tabs.findIndex(function (v) { return v.path === path; });
     if (mode === 'split') {
-      state.split = { path: path, lens: '' }; state.focus = 'R';
+      state.split = { path: path, lens: lens || '' }; state.focus = 'R';
     } else if (state.split && state.split.path === path && mode !== 'tab') {
       state.focus = 'R';
     } else if (i >= 0 && (settings.tabs || i === state.active)) {
       state.active = i; state.focus = 'L';
     } else if (mode === 'here' && state.split && state.focus === 'R') {
-      state.split = { path: path, lens: '' };
+      state.split = { path: path, lens: lens || '' };
     } else if (mode === 'tab' && settings.tabs || !state.tabs.length) {
-      state.tabs.push({ path: path, lens: '' }); state.active = state.tabs.length - 1; state.focus = 'L';
+      state.tabs.push({ path: path, lens: lens || '' }); state.active = state.tabs.length - 1; state.focus = 'L';
     } else {
-      state.tabs[state.active] = { path: path, lens: '' }; state.focus = 'L';
+      state.tabs[state.active] = { path: path, lens: lens || '' }; state.focus = 'L';
     }
+    if (lens && focusedView()) focusedView().lens = lens;
+    releaseFrame();
     commit(true);
     render();
+  }
+  // After a press on a tab or in the sidebar the lens that came has the keyboard; who walks by the keyboard stays where they are.
+  function enter(e) {
+    var slot = state.focus === 'R' && state.split ? 'R' : 'L';
+    if (e && e.detail > 0) frames.forEach(function (f) {
+      if (f.slot === slot) onReady(f, function () { if (current[slot] === f) f.el.focus(); });
+    });
   }
   function closeTab(i) {
     state.tabs.splice(i, 1);
@@ -452,6 +481,17 @@ import { groupSidebar } from './sidebar.js';
   }
   function pageTitle(path) { var p = byPath.get(path); return p ? p.title : path.split('/').pop().replace(/\.md$/, ''); }
   function pageIcon(path) { var p = byPath.get(path); return p && p.icon || ''; }
+  // A tab is also pressed by Enter or Space. Pressing redraws the strip, so the new tab takes the keyboard.
+  function pressable(tab, press, redrawn) {
+    tab.tabIndex = 0;
+    tab.addEventListener('click', press);
+    tab.addEventListener('keydown', function (e) {
+      if (e.target !== tab || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      press();
+      redrawn().focus();
+    });
+  }
   function renderTabs() {
     var sig = state.tabs.map(enc).join('\n') + '|' + state.active + '|' + state.focus + '|' + byPath.size;
     if (tabsEl.dataset.sig === sig) return;
@@ -470,11 +510,11 @@ import { groupSidebar } from './sidebar.js';
       b.appendChild(ic); b.appendChild(t); b.appendChild(x);
       b.addEventListener('mousedown', function (e) { if (e.button === 1) e.preventDefault(); });
       b.addEventListener('auxclick', function (e) { if (e.button === 1) { e.preventDefault(); closeTab(i); } });
-      b.addEventListener('click', function () {
+      pressable(b, function (e) {
         if (state.active === i && state.focus === 'L') return;
         state.active = i; state.focus = 'L';
-        commit(true); render();
-      });
+        commit(true); render(); enter(e);
+      }, function () { return tabsEl.children[i]; });
       tabsEl.appendChild(b);
     });
   }
@@ -486,10 +526,10 @@ import { groupSidebar } from './sidebar.js';
     t.innerHTML = '<span class="ic"></span><span class="t"></span>';
     t.firstChild.textContent = pageIcon(state.split.path);
     t.children[1].textContent = pageTitle(state.split.path);
-    var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Закрыть половину';
+    var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Закрыть половину'; x.setAttribute('aria-label', x.title);
     x.addEventListener('click', function (e) { e.stopPropagation(); state.split = null; state.focus = 'L'; commit(true); render(); });
     t.appendChild(x);
-    t.addEventListener('click', function () { setFocus('R'); });
+    pressable(t, function () { setFocus('R'); }, function () { return h.firstChild; });
     h.appendChild(t);
   }
   function renderCrumbs() {
@@ -524,7 +564,7 @@ import { groupSidebar } from './sidebar.js';
       b.className = 'st-ltab' + (cur && l.id === cur.id ? ' on' : '');
       b.setAttribute('role', 'tab');
       b.textContent = l.title || l.id;
-      b.addEventListener('click', function () { setLens(l.id); });
+      b.addEventListener('click', function (e) { setLens(l.id); enter(e); });
       b.addEventListener('mouseenter', function () { ensureFrame(l, v.path, null); });
       el.appendChild(b);
     });
@@ -565,9 +605,41 @@ import { groupSidebar } from './sidebar.js';
     try { f.el.contentWindow.postMessage({ type: 'focus', path: path }, '*'); } catch (e) {}
     lastFocusSent = path;
   }
-  // Resize: a thin edge with a wider reach; drag, arrows, double-click resets.
+  // ---------------------------------------------------------------- resize edges
+  // A thin edge with a wider reach: drag, arrows (16 px), Home or double-click resets. `grow` is
+  // the direction of the pointer that makes the measured part wider.
+  function edge(h, dragging, grow, get, set, rest) {
+    var startX = 0, startW = 0;
+    h.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      startX = e.clientX; startW = get();
+      h.setPointerCapture(e.pointerId);
+      app.classList.add(dragging);
+      e.preventDefault();
+    });
+    h.addEventListener('pointermove', function (e) {
+      if (!app.classList.contains(dragging)) return;
+      set(startW + grow * (e.clientX - startX), false);
+    });
+    function end() {
+      if (!app.classList.contains(dragging)) return;
+      app.classList.remove(dragging);
+      set(get(), true);
+    }
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+    h.addEventListener('dblclick', function () { set(rest(), true); });
+    h.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') set(get() - grow * 16, true);
+      else if (e.key === 'ArrowRight') set(get() + grow * 16, true);
+      else if (e.key === 'Home') set(rest(), true);
+      else return;
+      e.preventDefault();
+    });
+  }
+  // The right panel's width, in px.
   (function () {
-    var h = $('handle'), startX = 0, startW = 0;
+    var h = $('handle');
     function width() { return parseInt(getComputedStyle(root).getPropertyValue('--st-panel-w'), 10) || PANEL_W.rest; }
     function clamp(w) {
       var room = window.innerWidth - side.offsetWidth - MIN_DOC;
@@ -581,35 +653,32 @@ import { groupSidebar } from './sidebar.js';
     }
     h.setAttribute('aria-valuemin', String(PANEL_W.least));
     h.setAttribute('aria-valuemax', String(PANEL_W.most));
-    h.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      startX = e.clientX; startW = width();
-      h.setPointerCapture(e.pointerId);
-      app.classList.add('resizing');
-      e.preventDefault();
-    });
-    h.addEventListener('pointermove', function (e) {
-      if (!app.classList.contains('resizing')) return;
-      set(startW - (e.clientX - startX), false);
-    });
-    function end(e) {
-      if (!app.classList.contains('resizing')) return;
-      app.classList.remove('resizing');
-      set(width(), true);
+    edge(h, 'resizing', -1, width, set, function () { return PANEL_W.rest; });
+  })();
+  // The split: the left half's share of the main area (shell.html restores it before the first
+  // paint). The style sheet keeps each half MIN_HALF wide when the window shrinks later.
+  (function () {
+    var h = $('splitter'), kept = 0;
+    try { kept = +localStorage.getItem('studio.splitRatio'); } catch (e) {}
+    h.setAttribute('aria-valuenow', String(Math.round((kept > 0 && kept < 1 ? kept : 0.5) * 100)));
+    function set(px, save) {
+      var w = $('stage').clientWidth;
+      if (w < 2 * MIN_HALF) return;
+      var share = Math.round(Math.max(MIN_HALF, Math.min(w - MIN_HALF, px)) / w * 10000) / 10000;
+      root.style.setProperty('--st-split', Math.round(share * 10000) / 100 + '%');
+      h.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+      if (save) try { localStorage.setItem('studio.splitRatio', String(share)); } catch (e) {}
     }
-    h.addEventListener('pointerup', end);
-    h.addEventListener('pointercancel', end);
-    h.addEventListener('dblclick', function () { set(PANEL_W.rest, true); });
-    h.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') set(width() + 16, true);
-      else if (e.key === 'ArrowRight') set(width() - 16, true);
-      else if (e.key === 'Home') set(PANEL_W.rest, true);
-      else return;
-      e.preventDefault();
-    });
+    edge(h, 'splitting', 1, function () { return h.offsetLeft; }, set, function () { return $('stage').clientWidth / 2; });
   })();
 
   // Which side has focus: a click inside a frame moves focus to it; the shell sees activeElement.
+  // The shell moved the focus to the other half: the frame left behind gives up the keyboard, or
+  // checkFocus would take the focus back.
+  function releaseFrame() {
+    var other = current[state.focus === 'R' ? 'L' : 'R'];
+    if (state.split && other && document.activeElement === other.el) other.el.blur();
+  }
   function checkFocus() {
     var a = document.activeElement;
     if (!a || a.tagName !== 'IFRAME' || !state.split) return;
@@ -638,7 +707,7 @@ import { groupSidebar } from './sidebar.js';
   function sideLink(node) {
     var a = document.createElement('a');
     a.className = 'st-row';
-    a.href = base + '?t=' + encodeURIComponent(':' + node.page.path);
+    a.href = base + '?t=' + encodeURIComponent(':' + node.page.path) + (layoutChoice ? '&layout=' + encodeURIComponent(layoutChoice) : '');
     a.dataset.path = node.page.path;
     sideLabel(a, node);
     return a;
@@ -712,7 +781,9 @@ import { groupSidebar } from './sidebar.js';
     var a = e.target.closest('.st-row[data-path]');
     if (!a) return;
     e.preventDefault();
+    if (narrow()) hideSide(true);
     open(a.dataset.path, e.altKey ? 'split' : (e.metaKey || e.ctrlKey) ? 'tab' : 'here');
+    enter(e);
   });
   side.addEventListener('auxclick', function (e) {
     var a = e.target.closest('.st-row[data-path]');
@@ -731,17 +802,21 @@ import { groupSidebar } from './sidebar.js';
     }, 60);
   });
 
-  // The tree is polled only while the page and the sidebar are visible.
-  var refreshing = null;
+  // The tree is polled only while the page and the sidebar are visible and no stream tells of changes.
+  // A change that comes while the tree is being read is read after it.
+  var refreshing = null, stale = false, streaming = function () { return false; };
   function refreshTree() {
-    if (refreshing) return refreshing;
+    if (refreshing) { stale = true; return refreshing; }
     refreshing = api('tree').then(function (list) {
       var sig = JSON.stringify(list);
       if (sig !== treeSig) { treeSig = sig; setTree(list); renderSide(); renderChrome(); }
-    }).catch(function () {}).then(function () { refreshing = null; });
+    }).catch(function () {}).then(function () {
+      refreshing = null;
+      if (stale) { stale = false; return refreshTree(); }
+    });
     return refreshing;
   }
-  setInterval(function () { if (!document.hidden && side.offsetWidth > 0) refreshTree(); }, POLL_MS);
+  setInterval(function () { if (!document.hidden && !streaming() && side.offsetWidth > 0) refreshTree(); }, POLL_MS);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshTree(); });
 
   // ---------------------------------------------------------------- boot
@@ -756,6 +831,7 @@ import { groupSidebar } from './sidebar.js';
   ]).then(function (res) {
     info = res[0] || info;
     infoSig = JSON.stringify(res[0]);
+    streaming = watchChanges(info.events, { post: postAll, refresh: refreshTree });
     treeSig = JSON.stringify(res[1] || []);
     setTree(res[1] || []);
     loadSettings(parseSettings(res[2]));

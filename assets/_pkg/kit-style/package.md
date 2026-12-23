@@ -1,7 +1,8 @@
 ---
 type: Package
+format: 1
 id: kit-style
-version: 0.4.1
+version: 0.4.4
 icon: icon.svg
 title: "The lens kit style"
 description: "The Shtukbase lens kit style as connectable CSS for any HTML pages of a project: classes (header, chips, cards, text, board) and skins, Calm (the quiet look of the package map, the default for pages), Kit, Draft (an earlier product's style) and Shtukbase (the names of the token contract, so a lens wears the chosen style), each in a light and a dark theme; page.js, the style and theme switch for any page, shared with the lenses; plus a showcase. The lenses package builds its own style from it."
@@ -13,6 +14,7 @@ actions:
   - name: skin-keer
     run: scripts/skin-keer.ts
     title: "Rebuild the Draft skin (design/kit-style/skins/keer.css) from the keer-style tokens (design/keer-style/tokens.css)"
+follows: [std-package@^1]
 ---
 
 # The lens kit style
@@ -52,3 +54,10 @@ The Draft skin is not written by hand: the script `scripts/skin-keer.ts` builds 
 The package has no norms or checks.
 
 Boundary: the canvas, arrows, the record panel, lens kinds, the kit script (`kit.js`) and the style switch in the lens header are in the `lenses` package.
+
+
+## Theme packages
+
+Declare a package contribution `{theme: style.css, mode: both}`, optionally with a `preview` asset. The space selects its theme with `theme: <package-id>` in `base/project.md` or `index.md`. Hosts using the kit resolver serve that CSS at `/_kit/style.css`. A theme that is absent falls back to the configured style.
+
+The kit expects the CSS variable names listed in `style-desktop/package.md`. Use `:root` for the light defaults and `:root[data-theme="dark"]` for dark overrides. A theme can add background CSS. From the stable kit URL, reference package assets with `url(../_pkg/<id>/asset.svg)` so the space prefix is preserved. If the theme is built from DTCG values, see the token mapping in `design-tokens`.

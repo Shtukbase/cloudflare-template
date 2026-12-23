@@ -1,0 +1,84 @@
+/* style-workspace: the look of the Shtukbase desktop window (engine/gui) as a style of the token contract
+ * (design-tokens: the shadcn theme names, the Tailwind font and shadow names, the --sb- hues). Values are the
+ * window's own: the light and dark roles of engine/gui/kit-base/src/theme.rs:130-226 and the option palette of
+ * engine/gui/kit-base/src/tokens.rs (DS_OPTION_<HUE>_DOT / _BG / _FG), the board lane tints of theme.rs:458-490.
+ * Hue numbers: 1 gray, 2 brown, 3 orange, 4 yellow, 5 green, 6 blue, 7 purple, 8 pink, 9 red, 10 teal,
+ * 11 default, 12 the accent. The last block aliases the lens-kit names so older lenses read the same colours.
+ * This file is the one place colour literals live.
+ */
+:root {
+  --background: #ffffff; --foreground: #2c2c2b;
+  --card: #ffffff; --card-foreground: #2c2c2b;
+  --popover: #ffffff; --popover-foreground: #2c2c2b;
+  --primary: #2783de; --primary-foreground: #ffffff;
+  --secondary: #f0efed; --secondary-foreground: #2c2c2b;
+  --muted: #f9f8f7; --muted-foreground: #7d7a75;
+  --accent: rgba(33, 27, 23, .05); --accent-foreground: #2c2c2b;
+  --destructive: #e56458;
+  --border: #e6e5e3; --input: #d4d3cf; --ring: #2783de;
+  --chart-1: #2783de; --chart-2: #d9730d; --chart-3: #9065b0; --chart-4: #448361; --chart-5: #c14c8a;
+  --sidebar: #f9f8f7; --sidebar-foreground: #5f5e59;
+  --sidebar-primary: #2c2c2b; --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(33, 27, 23, .05); --sidebar-accent-foreground: #2c2c2b;
+  --sidebar-border: rgba(184, 183, 179, .55); --sidebar-ring: #2783de;
+  --radius: 8px;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-sans);
+  --shadow-sm: 0 0 0 1px rgba(15, 15, 15, .06), 0 1px 2px rgba(15, 15, 15, .06);
+  --shadow-md: 0 0 0 1px rgba(15, 15, 15, .06), 0 1px 2px rgba(15, 15, 15, .06), 0 3px 10px rgba(15, 15, 15, .06);
+  --shadow-lg: 0 0 0 1px rgba(15, 15, 15, .06), 0 3px 6px rgba(15, 15, 15, .08), 0 9px 24px rgba(15, 15, 15, .12);
+  --sb-hue-1: #8e8b87;  --sb-hue-1-soft: rgba(28, 19, 1, .11);   --sb-hue-1-ink: #494846;  --sb-hue-1-tint: rgba(66, 35, 3, .03);
+  --sb-hue-2: #9f6b53;  --sb-hue-2-soft: rgba(127, 51, 0, .157); --sb-hue-2-ink: #584437;  --sb-hue-2-tint: rgba(115, 59, 3, .035);
+  --sb-hue-3: #d9730d;  --sb-hue-3-soft: rgba(196, 88, 0, .204); --sb-hue-3-ink: #6a4222;  --sb-hue-3-tint: rgba(186, 72, 3, .043);
+  --sb-hue-4: #cb912f;  --sb-hue-4-soft: rgba(209, 156, 0, .282); --sb-hue-4-ink: #655121; --sb-hue-4-tint: rgba(207, 175, 0, .063);
+  --sb-hue-5: #448361;  --sb-hue-5-soft: rgba(0, 96, 38, .157);  --sb-hue-5-ink: #2a533c;  --sb-hue-5-tint: rgba(3, 87, 31, .035);
+  --sb-hue-6: #337ea9;  --sb-hue-6-soft: rgba(0, 118, 217, .204); --sb-hue-6-ink: #264a72; --sb-hue-6-tint: rgba(0, 128, 213, .047);
+  --sb-hue-7: #9065b0;  --sb-hue-7-soft: rgba(92, 0, 163, .14);  --sb-hue-7-ink: #553b69;  --sb-hue-7-tint: rgba(98, 3, 161, .031);
+  --sb-hue-8: #c14c8a;  --sb-hue-8-soft: rgba(183, 0, 78, .153); --sb-hue-8-ink: #68354e;  --sb-hue-8-tint: rgba(161, 3, 66, .031);
+  --sb-hue-9: #d44c47;  --sb-hue-9-soft: rgba(206, 24, 0, .165); --sb-hue-9-ink: #6d3531;  --sb-hue-9-tint: rgba(199, 3, 3, .035);
+  --sb-hue-10: #2b8a85; --sb-hue-10-soft: rgba(0, 128, 120, .15); --sb-hue-10-ink: #22524f; --sb-hue-10-tint: rgba(0, 128, 120, .035);
+  --sb-hue-11: #8e8b87; --sb-hue-11-soft: rgba(42, 28, 0, .07);  --sb-hue-11-ink: #494846; --sb-hue-11-tint: rgba(42, 28, 0, .02);
+  --sb-hue-12: #2783de; --sb-hue-12-soft: rgba(39, 131, 222, .14); --sb-hue-12-ink: #1f5f9e; --sb-hue-12-tint: rgba(39, 131, 222, .04);
+  color-scheme: light;
+}
+:root[data-theme="dark"], .dark {
+  --background: #191919; --foreground: #d4d4d4;
+  --card: #202020; --card-foreground: #d4d4d4;
+  --popover: #252525; --popover-foreground: #d4d4d4;
+  --primary: #529cca; --primary-foreground: #ffffff;
+  --secondary: #2c2c2c; --secondary-foreground: #d4d4d4;
+  --muted: #202020; --muted-foreground: #7f7f7f;
+  --accent: rgba(255, 255, 255, .06); --accent-foreground: #d4d4d4;
+  --destructive: #df5452;
+  --border: #2f2f2f; --input: #3d3d3d; --ring: #529cca;
+  --chart-1: #529cca; --chart-2: #c77d48; --chart-3: #9d68d3; --chart-4: #529e72; --chart-5: #d15796;
+  --sidebar: #202020; --sidebar-foreground: #9b9b9b;
+  --sidebar-primary: #d4d4d4; --sidebar-primary-foreground: #191919;
+  --sidebar-accent: rgba(255, 255, 255, .06); --sidebar-accent-foreground: #d4d4d4;
+  --sidebar-border: #2f2f2f; --sidebar-ring: #529cca;
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, .07), 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-md: 0 0 0 1px rgba(255, 255, 255, .07), 0 1px 2px rgba(0, 0, 0, .3), 0 3px 10px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .09), 0 3px 6px rgba(0, 0, 0, .3), 0 9px 24px rgba(0, 0, 0, .4);
+  --sb-hue-1: #9b9b9b;  --sb-hue-1-soft: #373737; --sb-hue-1-ink: #9b9b9b; --sb-hue-1-tint: rgba(252, 252, 252, .03);
+  --sb-hue-2: #ba856f;  --sb-hue-2-soft: #434040; --sb-hue-2-ink: #ba856f; --sb-hue-2-tint: rgba(253, 158, 101, .05);
+  --sb-hue-3: #c77d48;  --sb-hue-3-soft: #594a3a; --sb-hue-3-ink: #c77d48; --sb-hue-3-tint: rgba(254, 139, 71, .043);
+  --sb-hue-4: #ca9849;  --sb-hue-4-soft: #59563b; --sb-hue-4-ink: #ca9849; --sb-hue-4-tint: rgba(255, 232, 48, .043);
+  --sb-hue-5: #529e72;  --sb-hue-5-soft: #354c4b; --sb-hue-5-ink: #529e72; --sb-hue-5-tint: rgba(83, 255, 140, .035);
+  --sb-hue-6: #5e87c9;  --sb-hue-6-soft: #364954; --sb-hue-6-ink: #5e87c9; --sb-hue-6-tint: rgba(41, 139, 253, .063);
+  --sb-hue-7: #9d68d3;  --sb-hue-7-soft: #443f57; --sb-hue-7-ink: #9d68d3; --sb-hue-7-tint: rgba(196, 101, 253, .05);
+  --sb-hue-8: #d15796;  --sb-hue-8-soft: #533b4c; --sb-hue-8-ink: #d15796; --sb-hue-8-tint: rgba(255, 78, 149, .055);
+  --sb-hue-9: #df5452;  --sb-hue-9-soft: #594141; --sb-hue-9-ink: #df5452; --sb-hue-9-tint: rgba(251, 107, 107, .047);
+  --sb-hue-10: #4dab9a; --sb-hue-10-soft: #2e4744; --sb-hue-10-ink: #4dab9a; --sb-hue-10-tint: rgba(77, 171, 154, .04);
+  --sb-hue-11: #d4d4d4; --sb-hue-11-soft: #373737; --sb-hue-11-ink: #d4d4d4; --sb-hue-11-tint: rgba(255, 255, 255, .02);
+  --sb-hue-12: #529cca; --sb-hue-12-soft: rgba(82, 156, 202, .16); --sb-hue-12-ink: #8fc0e0; --sb-hue-12-tint: rgba(82, 156, 202, .05);
+  color-scheme: dark;
+}
+/* lens-kit names over the contract, for the lenses that still read them (design system section 8: the bridge). For `:root` alone: the style
+   of a space laid over this one says `--font-sans: var(--font)`, and in the dark theme a stronger selector here would close the circle. */
+:root {
+  --bg: var(--background); --bg2: var(--muted); --bg3: var(--secondary); --panel: var(--card); --lx-card: var(--card);
+  --ink: var(--foreground); --lx-muted: var(--muted-foreground); --faint: var(--muted-foreground);
+  --line: var(--border); --line2: var(--input); --wash: var(--accent); --lx-accent: var(--primary);
+  --font: var(--font-sans); --mono: var(--font-mono); --lx-radius: var(--radius); --shadow: var(--shadow-md); --shadow-lift: var(--shadow-lg);
+}

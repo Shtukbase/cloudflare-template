@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shtukbase:package-format:1:std-standard-fields",
+  "title": "Header keys claimed by std-standard (a standard and its kit)",
+  "description": "The header keys std-standard claims beyond the base keys: hooks, the entries that wire a standard's check or helpers to an event (a git hook such as pre-commit or commit-msg, or an agent event), as the hooks package runs them. STD-R10 asks a standard for a pre-commit entry.",
+  "x-norm": "STD-R10",
+  "type": "object",
+  "properties": {
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "event", "run"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "event": { "type": "string", "minLength": 1 },
+          "run": { "type": "string", "minLength": 1 },
+          "norm": { "type": "string", "minLength": 1 },
+          "timeout": { "type": "number" },
+          "tools": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}

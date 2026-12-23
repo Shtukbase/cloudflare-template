@@ -2,42 +2,66 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Shtukbase/cloudflare-template)
 
-Run a Shtukbase space in your own Cloudflare account. The Worker serves the browser shell and MCP endpoint. A SQLite-backed Durable Object stores your Markdown files.
+A Shtukbase space in your own Cloudflare account. It is one Worker with one SQLite Durable Object. Your pages, people and
+keys live in that object, in your account. Shtukbase has no way in and is not told that you use it.
 
-1. Click **Deploy to Cloudflare** and follow Cloudflare's setup. Generate a random token of at least 32 letters and digits in your password manager, or use `openssl rand -hex 32`. Save it and enter it as the `SPACE_TOKEN` secret.
-2. Open the deployed Worker's URL and sign in with the same token.
-3. Choose **Leads** for an empty lead tracker or **Empty space** to start with a home page. Both open in Studio. Open the gallery to create a project from a blueprint later.
+## Put it up
+
+1. **Make a key.** A password manager or `openssl rand -hex 32` makes a good one: 24 characters or more. Keep it, you sign in with it.
+2. **Press Deploy to Cloudflare** and follow the setup. Give the key when it asks for `SPACE_TOKEN`.
+3. **Open the address** that Cloudflare shows at the end and sign in with the key. To sign out in this browser, open `/_login` there.
+4. **Choose what to start with**, or an empty space:
+
+- **Leads inbox.** Leads from the site, email and Telegram in one queue. An agent drafts the answer, you approve it.
+- **Content and social.** An idea, a draft, a style check and publishing. Two agents and you.
+- **Reviews and maps.** A queue of answers to reviews. The manager sees complaints first.
+- **Lead generator.** Every day an agent finds companies that fit and drafts the first letter.
+- **Company OS.** Who may do what, what AI costs, and a record of every call.
+- **Leads and sales.** Every lead and the date of its next step on one board.
+- **Local events.** Every day an agent collects what is on nearby and writes a weekly digest.
+
+It fits the free plan of Cloudflare for a small team. The limits and prices are Cloudflare's own.
 
 ## Connect an agent
 
-Add an MCP server using Streamable HTTP at `https://<your-worker>.workers.dev/mcp`. Set its `Authorization` header to `Bearer <your-space-token>`.
-
-For example, with Claude Code and the token already in your shell environment:
+The address for agents is `https://<your-worker>.workers.dev/mcp` (Streamable HTTP). A client that can sign in asks you in the
+browser what it may do. Another one takes the key in a header:
 
 ```sh
 claude mcp add --transport http shtukbase https://shtukbase-space.example.workers.dev/mcp \
   --header "Authorization: Bearer ${SPACE_TOKEN}"
 ```
 
-Use the Worker's full hostname from Cloudflare. The token gives the agent read and write access to the space.
+The key of the owner opens everything. For a colleague or an agent make a key of its own, which can be taken back:
 
-If available in your deployment, add that MCP URL as a custom connector in your client and follow its OAuth sign-in prompts.
+```sh
+curl https://shtukbase-space.example.workers.dev/_api -H "Authorization: Bearer ${SPACE_TOKEN}" \
+  -H 'Content-Type: application/json' -d '{"do": "members.add", "name": "Anna", "role": "editor"}'
+```
 
-## Set up chat
+`viewer` reads, `editor` also writes, `owner` also lets people in. `members.list` shows them, `members.remove` with an `id` takes a key back.
 
-Open **Chat** in Studio's side panel. Enter your model provider's API key in the chat settings. You can also set the provider URL and model there.
+## What anybody can see
+
+`/_about` says that this is a Shtukbase space, its version and whether it was started, so that a list of your places can show that it
+answers. The look and the code of the pages are open too: style sheets, scripts and `.svg` pictures under `/_kit/` and `/_pkg/`, also those you put
+into the folder `design/kit-style`. Everything else needs a key.
 
 ## Update
 
-For a new copy, run the Deploy to Cloudflare button again. To update an existing space, pull the latest template changes into the Git repository connected to its Worker and sync that repository with GitHub. Workers Builds deploys the changes to the same Worker and keeps its Durable Object data.
+The button made a copy of this repository in your account and connected it to the Worker. Take the new files of this repository into
+that copy and push: Cloudflare puts them up, and the pages, people and keys stay.
 
-To add a package that needs a redeploy, run the gallery card's export command from the Shtukbase
-monorepo. Set `TEMPLATE_EXPORT` to a new directory and repeat `--bundle <id>` for any extra packages
-you already ship. Copy the export's `assets/_registry.json` into the repository connected to the
-Worker and sync it with GitHub.
+## Change the key
 
-## Run locally
+`npx wrangler secret put SPACE_TOKEN`, or the settings of the Worker in Cloudflare. The old key stops at once.
 
-Run `bun install`. Copy `.dev.vars.example` to `.dev.vars` and set a local token. Run `bunx wrangler dev --local`, open the local URL, and sign in with that token.
+## Run it on your computer
 
-Licensed under Apache-2.0. See [LICENSE](LICENSE).
+```sh
+npm install
+cp .dev.vars.example .dev.vars   # and write a key there
+npx wrangler dev
+```
+
+`src/worker.js` is one file made from the sources of Shtukbase and left readable. Licensed under Apache-2.0, see [LICENSE](LICENSE).

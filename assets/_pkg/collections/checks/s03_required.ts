@@ -29,7 +29,7 @@ export function check(p: Project, res: Result): void {
         }
         for (const [f, vals] of Object.entries(when)) {
           const cur = r.fm[f];
-          if (!empty(cur) && values(vals).map(pystr).includes(pystr(cur))) {
+          if (!empty(cur) && values(vals).map((v) => pystr(v)).includes(pystr(cur))) {
             hole(res, a, name, 'missing-when', `${f} = ${pystr(cur)}, but the field ${name} is empty`, `fill in ${name}`);
             break;
           }

@@ -1,13 +1,15 @@
 ---
 type: Package
+format: 1
 id: style-desktop
-version: 0.1.0
+version: 0.1.3
 icon: icon.svg
 title: "The Desktop style"
 description: "A style package of the Shtukbase kit: CSS variables only (colours, fonts, radii, shadows, hues) for a light and a dark theme — the look of the Shtukbase desktop app (engine/gui): its grounds, text tones, borders and blue accent, chips tinted like Notion's options; the default style of a space."
 requires: {}
 contributes:
   - {style: style.css}
+follows: [std-package@^1]
 ---
 
 # The Desktop style
@@ -28,6 +30,9 @@ Outside a host (a file opened from disk, a report in the repository) a page link
 `components-kit/README.md`.
 
 ## Variables
+
+The names of the token contract of `design-tokens` (`--background`, `--border`, `--sb-hue-6` and the others) are set at the end of
+the file over the names below, so a view or a component that reads them looks right in this style too.
 
 The set every style defines (the contract the components use): grounds `--bg --bg2 --bg3 --panel --lx-card --tray
 --wash --wash2 --card-hover --canvas --canvas-dot --canvas-grid`, the text column `--block-max`, text `--ink --lx-muted --faint`, lines `--line --line2`,

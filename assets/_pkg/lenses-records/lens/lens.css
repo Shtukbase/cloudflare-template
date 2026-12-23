@@ -6,7 +6,7 @@
 
 /* Laid out as the desktop app's collection views (engine/gui guide: collections-table, collections-board,
    collections-task-open): 14px text in ink, rows 34px with hairline grid lines, no header fill; board columns
-   faintly tinted by their status hue, white cards with a ring shadow; a record with a big bold title and a quiet
+   on one light grey, white cards with a border and a shadow; a record with a big bold title and a quiet
    list of properties. Kit variables only. */
 .table-scroll {
   height: 100%;
@@ -86,24 +86,12 @@
 }
 
 .records-board .lx-col {
-  padding: 6px 6px 8px;
+  padding: 8px;
   border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--ct-default);
+  border-radius: var(--lx-radius);
+  background: var(--bg2);
   gap: 8px;
 }
-
-/* columns tinted by their status hue; written with "> *" (the columns are the board's children) */
-.records-board > *:has(> .ch .hue-gray) { background: var(--ct-gray); }
-.records-board > *:has(> .ch .hue-brown) { background: var(--ct-brown); }
-.records-board > *:has(> .ch .hue-orange) { background: var(--ct-orange); }
-.records-board > *:has(> .ch .hue-yellow) { background: var(--ct-yellow); }
-.records-board > *:has(> .ch .hue-green) { background: var(--ct-green); }
-.records-board > *:has(> .ch .hue-blue) { background: var(--ct-blue); }
-.records-board > *:has(> .ch .hue-purple) { background: var(--ct-purple); }
-.records-board > *:has(> .ch .hue-pink) { background: var(--ct-pink); }
-.records-board > *:has(> .ch .hue-red) { background: var(--ct-red); }
-.records-board > *:has(> .ch .hue-teal) { background: var(--ct-teal); }
 
 .records-board .lx-col > .ch {
   min-height: 30px;
@@ -122,15 +110,17 @@
 .records-board .lx-card {
   display: block;
   width: 100%;
-  padding: 10px;
-  border: 0;
-  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--lx-radius);
+  background: var(--card, var(--bg));
+  box-shadow: var(--shadow);
   font: inherit;
   text-align: start;
 }
 
-.records-board .lx-card .ttl { font-size: 14px; font-weight: 400; line-height: 1.45; }
-.records-board .lx-col .lx-card:hover { background: var(--card-hover, var(--bg2)); }
+.records-board .lx-card .ttl { font-size: 14px; font-weight: 500; line-height: 1.4; }
+.records-board .lx-col .lx-card:hover { background: var(--card, var(--bg)); box-shadow: var(--shadow-lift); }
 
 /* the values under a card's title: inline, as the desktop card (a chip, then a date), without their labels */
 .card-values {
@@ -157,14 +147,15 @@
 .record-page {
   max-width: 900px;
   margin: 0 auto;
-  padding: 64px 48px 64px;
+  padding: 48px 48px 64px;
+  box-sizing: border-box;
   font-size: 15px;
   overflow-wrap: anywhere;
 }
 
 .record-page h1 {
   margin: 0 0 16px;
-  font-size: 40px;
+  font-size: 32px;
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -222,11 +213,13 @@
    icons, the count and the toolbar on the right. */
 .cv-head { padding: 28px 0 8px; }
 .cv-title { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; }
-.cv-icon { font-size: 34px; line-height: 1; }
+.cv-icon { flex: none; font-size: 34px; line-height: 1; }
+.cv-icon:empty { display: none; }
+.cv-icon img { display: block; width: 56px; height: 56px; }
 .cv-title h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
 .cv-bar { display: flex; align-items: center; gap: 12px; min-height: 32px; }
 .cv-tabs { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.cv-tab { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border: 0;
+.cv-tab { display: inline-flex; flex: none; white-space: nowrap; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border: 0;
   border-radius: 15px; background: none; color: var(--lx-muted); font: inherit; font-size: 14px; cursor: pointer; }
 .cv-tab:hover { background: var(--wash); color: var(--ink); }
 .cv-tab.on { background: var(--wash); color: var(--ink); font-weight: 500; }
@@ -249,10 +242,46 @@
 .board-page { height: 100%; margin: 0; display: flex; flex-direction: column; overflow: hidden; }
 .board-page > .cv-head { padding-inline: 32px; flex: none; }
 .board-page > .records-board { flex: 1; min-height: 0; padding-top: 8px; }
-.records-board .lx-col .cv-new { height: 32px; border-radius: var(--radius-lg); }
+.records-board .lx-col .cv-new { height: 32px; border-radius: var(--lx-radius); }
 
 /* the record page: icon, big title, property rows with kind icons, chips, a line, the body */
 .record-icon { font-size: 40px; line-height: 1; margin-bottom: 12px; }
+.record-icon img { display: block; width: 64px; height: 64px; }
+.record-pencil.lx-btn { width: 28px; height: 28px; min-height: 0; padding: 0; justify-content: center; border: 0; box-shadow: none; background: none; color: var(--faint); vertical-align: middle; }
+.record-pencil.lx-btn:hover { background: var(--wash); color: var(--ink); }
+.record-page h1 .record-pencil { margin-inline-start: 6px; }
+.record-body > .record-pencil { float: inline-end; }
+
+/* The text that waits for a person's approval (record.html, approval:): a card with a sticker, the text and the buttons,
+   beside the fields of the record. */
+.record-page[data-letter] { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; max-width: 1120px; align-items: start; }
+.record-page[data-letter] > :is(.record-icon, h1) { grid-column: 1 / -1; }
+.record-page[data-letter] > .record-fields { grid-template-columns: 136px minmax(0, 1fr); padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--lx-radius); background: var(--card, var(--bg)); }
+.record-main { display: grid; gap: 24px; min-width: 0; }
+.record-letter { border: 1px solid var(--line); border-radius: var(--lx-radius); background: var(--card, var(--bg)); box-shadow: var(--shadow); }
+.record-letter > header { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.record-letter > header img { flex: none; width: 48px; height: 48px; }
+.record-letter > header div { flex: 1 1 auto; min-width: 0; }
+.record-letter h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; }
+.record-letter > header p { margin: 2px 0 0; color: var(--lx-muted); font-size: 14px; }
+.record-letter > header .lx-chip { flex: none; }
+.record-letter-text { padding: 18px 20px; line-height: 1.6; white-space: pre-wrap; }
+.record-letter-text > p { margin: 0 0 12px; }
+.record-letter-text > :is(ul, ol, blockquote) { margin-top: 0; margin-bottom: 14px; }
+.record-letter-text > :is(h1, h2, h3, h4):not(:first-child) { margin-top: 18px; }
+.record-letter-text > :last-child { margin-bottom: 0; }
+.record-letter > .record-editor { padding: 16px 20px; box-sizing: border-box; }
+.record-letter > .record-editor textarea { field-sizing: content; min-height: 200px; max-height: 60vh; line-height: 1.6; }
+.record-letter > .record-editor .lx-btn { height: 36px; padding: 0 14px; font-size: 14px; }
+/* while the text is open, its own Save and Cancel are the only buttons: an answer never leaves with an unsaved change */
+.record-letter:has(> .record-editor) > footer { display: none; }
+.record-letter > footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.record-letter > footer .lx-btn { height: 36px; padding: 0 14px; font-size: 14px; }
+.record-letter > footer p { flex-basis: 100%; margin: 0; }
+@media (max-width: 900px) {
+  .record-page[data-letter] { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .record-page[data-letter] > h1 { margin-bottom: 0; }
+}
 .record-fields dt { display: flex; align-items: center; gap: 8px; }
 .record-fields dt .kind { display: inline-flex; color: var(--faint); }
 .record-fields dd.empty { color: var(--faint); }
@@ -268,3 +297,18 @@
 .lx-chip.hue-pink { background: var(--cb-pink); color: var(--cf-pink); }
 .lx-chip.hue-red { background: var(--cb-red); color: var(--cf-red); }
 .lx-chip.hue-teal { background: var(--cb-teal); color: var(--cf-teal); }
+
+/* A card an agent just moved or added lights up for a moment (board.html, glide). */
+.records-board .lx-card { transition: box-shadow .6s ease, background-color .6s ease; }
+.records-board .lx-card.lit { box-shadow: 0 0 0 2px var(--lx-accent), var(--shadow-lift); position: relative; z-index: 1; }
+
+@media (max-width: 640px) {
+  .table-scroll { padding: 12px 16px 32px; }
+  .board-page > .cv-head { padding-inline: 16px; }
+  .records-board { padding-inline: 16px; grid-auto-columns: min(276px, 82vw); }
+  .cv-title h1, .record-page h1 { font-size: 26px; }
+  .cv-bar { flex-wrap: wrap; }
+  .cv-tabs { overflow-x: auto; }
+  .record-page { padding: 24px 16px 40px; }
+  .record-fields { grid-template-columns: 116px minmax(0, 1fr); }
+}

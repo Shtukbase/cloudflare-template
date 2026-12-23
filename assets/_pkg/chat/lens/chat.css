@@ -17,7 +17,7 @@ body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--
 .chat-settings[hidden] { display: none; }
 .chat-settings > * { max-width: 520px; }
 .chat-settings label { display: grid; gap: 2px; font-size: 12px; color: var(--lx-muted); }
-.chat-settings input { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: var(--lx-radius); padding: 5px 8px; min-width: 0; }
+.chat-settings :is(input, select) { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: var(--lx-radius); padding: 5px 8px; min-width: 0; }
 .chat-note { margin: 0; font-size: 12px; color: var(--lx-muted); }
 .chat-row { display: flex; gap: 8px; }
 
@@ -57,7 +57,7 @@ body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--
 .chat-compose:focus-within { border-color: var(--line2); }
 .chat-compose textarea { flex: 1 1 100%; min-width: 0; resize: none; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ink); background: none; border: 0; padding: 0; min-height: 24px; max-height: 200px; box-sizing: border-box; outline: none; }
 .chat-compose textarea::placeholder { color: var(--faint); }
-.chat-settings input:focus { outline: 2px solid var(--accent-soft); border-color: var(--lx-accent); }
+.chat-settings :is(input, select):focus { outline: 2px solid var(--accent-soft); border-color: var(--lx-accent); }
 .chat-send { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
   background: var(--ink); color: var(--bg); cursor: pointer; flex: none; }
 .chat-send:hover { opacity: .85; }

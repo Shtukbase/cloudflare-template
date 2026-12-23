@@ -1,0 +1,4 @@
+exceptions:
+  - screen: label/disabled, *
+    rule: color-contrast
+    because: The name of a control that is switched off; WCAG 1.4.3 leaves such text out, and here the label is drawn without its control.

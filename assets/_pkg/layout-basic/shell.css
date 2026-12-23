@@ -7,6 +7,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .ls-top .lx-btn.icon { width: 28px; height: 28px; border-radius: 6px; color: var(--lx-muted); }
 .ls-top .lx-btn.icon:hover { background: var(--wash); color: var(--ink); }
 .ls-top .lx-crumbs { flex: 0 1 auto; }
+.ls-side-btn { display: none; }
 .ls-space { font-weight: 500; }
 .ls-body { display: flex; border-top: 0; background: var(--bg2); padding: 0 8px 8px 0; box-sizing: border-box; }
 
@@ -21,14 +22,21 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .ls-row .car { width: 14px; flex: none; display: inline-flex; justify-content: center; color: var(--faint); font-size: 8px; }
 .ls-row .car.open { transform: rotate(90deg); }
 .ls-row .ic { width: 20px; flex: none; text-align: center; font-size: 17px; line-height: 1; }
+.ls-row .ic img { display: block; width: 22px; height: 22px; margin: 0 -1px; }
 .ls-row .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ls-row.dir { color: var(--lx-muted); }
-.ls-sec { padding: 14px 8px 6px; font-size: 13px; color: var(--faint); font-weight: 500; }
+.ls-row:focus-visible, .ls-top a:focus-visible, .ls-tab:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: -2px; }
+
+/* The way back: the collection a record stands in is a crumb. */
+.ls-top .lx-crumb .pic:empty { display: none; }
+.ls-top .lx-crumb .pic img { display: block; width: 20px; height: 20px; }
+.ls-top .lx-crumbs > .lx-crumb.up { flex: 0 1 auto; min-width: 28px; color: var(--lx-muted); }
+.ls-menu, .ls-veil { display: none; }
 
 /* Lens tabs: the pill tabs of a collection's views (Board, Table): 28px, round, the chosen one washed. */
-.ls-tabs { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.ls-tabs { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .ls-tab { height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 14px;
-  color: var(--lx-muted); cursor: pointer; }
+  color: var(--lx-muted); cursor: pointer; white-space: nowrap; flex: none; }
 .ls-tab:hover { background: var(--wash); color: var(--ink); }
 .ls-tab.on { background: var(--wash); color: var(--ink); font-weight: 500; }
 
@@ -43,3 +51,20 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 
 .ls-panel { width: 360px; flex: none; margin-left: 8px; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--line); background: var(--bg); overflow: auto; }
 .ls-panel[hidden] { display: none; }
+
+/* A narrow window: the lens takes the whole width, the sidebar slides over it, the bar keeps the menu, the names and the theme. */
+@media (max-width: 820px) {
+  .ls-body { padding: 0; }
+  .ls-main { border-radius: 0; box-shadow: 0 -1px 0 var(--line); }
+  .ls-top { padding: 0 8px; gap: 6px; }
+  .ls-top .ls-menu { display: inline-flex; flex: none; width: 36px; height: 36px; }
+  .ls-top .lx-crumbs { flex: 1 1 auto; }
+  .ls-top .ls-space, .ls-top .ls-space + .sep { display: none; }
+  .ls-tabs { flex: 0 1 auto; overflow-x: auto; }
+  .ls-side { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: min(300px, 84vw); padding-top: 12px; background: var(--bg);
+    box-shadow: var(--shadow-peek, var(--shadow-lift)); transform: translateX(-104%); visibility: hidden; transition: transform .18s ease, visibility 0s .18s; }
+  .ls-row { height: 40px; font-size: 15px; }
+  [data-ls-open] .ls-side { transform: none; visibility: visible; transition: transform .18s ease; }
+  [data-ls-open] .ls-veil { display: block; position: fixed; z-index: 19; inset: 0; background: color-mix(in srgb, var(--ink) 24%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .ls-side, [data-ls-open] .ls-side { transition: none; } }

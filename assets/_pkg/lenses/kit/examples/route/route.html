@@ -1,0 +1,78 @@
+<!--
+---
+type: Lens
+title: Route map
+icon: "🧭"
+description: "Mosswick → Highmere → Mosswick step by step: when and by what, and which deadlines, tasks and payments each step depends on"
+template: canvas
+lensType: map
+render: live
+sources: [steps.md, "steps/*.md", deadlines.md, "deadlines/*.md", tasks.md, "tasks/*.md", payments.md, "payments/*.md"]
+generator: "node apps/standard/packages/lenses/kit/bin/shtukbase-lenses.js build --root apps/standard/packages/lenses/kit/examples/route"
+look: atlas
+surface: paper
+areaMax: 1600
+fit: width
+show: all
+mode: short
+modes:
+  - {id: names, label: "Names", card: {sub: false, size: xs, chips: []}}
+  - {id: short, label: "Short", card: {sub: description, size: s}}
+  - id: full
+    label: "Detailed"
+    card: {sub: statement, size: m}
+    units: {before: 3, out: 3, highmere: 3, back: 3, after: 3, dates: 3, todo: 6, pay: 6}
+layout:
+  columns: "max-content max-content max-content max-content max-content"
+  areas:
+    - "before out highmere back after"
+    - "dates todo todo pay pay"
+regions:
+  - {id: before, title: "Mosswick: before leaving", hint: "3–5 May", icon: "🏡", color: orange, units: 2,
+     from: /steps, where: {stage: before}, sort: order, card: {sub: description, full: true, size: s, chips: [kind, status]}}
+  - {id: out, title: "The way there", hint: "5–6 May, a day and a night", icon: "⛴️", color: blue, units: 2,
+     from: /steps, where: {stage: out}, sort: order, card: {sub: description, full: true, size: s, chips: [kind, status]}}
+  - {id: highmere, title: "Highmere", hint: "6–16 May, the course in the middle", icon: "🏔️", color: green, units: 2,
+     from: /steps, where: {stage: highmere}, sort: order, card: {sub: description, full: true, size: s, chips: [kind, status]}}
+  - {id: back, title: "The way back", hint: "16–17 May, a day and a night", icon: "🌙", color: purple, units: 2,
+     from: /steps, where: {stage: back}, sort: order, card: {sub: description, full: true, size: s, chips: [kind, status]}}
+  - {id: after, title: "Mosswick: after", hint: "from 17 May", icon: "🏡", color: gray, units: 2,
+     from: /steps, where: {stage: after}, sort: order, card: {sub: description, full: true, size: s, chips: [kind, status]}}
+  - {id: dates, title: "Deadlines", hint: "the dates the steps rest on", icon: "⏳", color: red, units: 2,
+     from: /deadlines, linked: true, sort: order, card: {sub: description, full: true, size: s, chips: [kind]}}
+  - {id: todo, title: "Do beforehand", hint: "tasks a step cannot happen without", icon: "✅", color: yellow, units: 4,
+     from: /tasks, linked: true, sort: order, card: {sub: description, full: true, size: s, chips: [status]}}
+  - {id: pay, title: "To pay", hint: "tickets, beds, the pass and the fee", icon: "🧾", color: green, units: 4,
+     from: /payments, linked: true, sort: order, card: {sub: description, full: true, size: s, chips: [status]}}
+edges:
+  - {field: next, from: [before, out, highmere, back, after], to: [before, out, highmere, back, after], label: "next", color: blue}
+  - {field: deadline, from: [before, out, highmere, back, after], to: dates, label: "deadline", color: orange, dash: true}
+  - {field: task, from: [before, out, highmere, back, after], to: todo, label: "do beforehand", color: purple, dash: true, off: true}
+  - {field: payment, from: [before, out, highmere, back, after], to: pay, label: "to pay", color: green, off: true}
+---
+A teaching map of the lens kit: the guide apps/standard/packages/lenses/kit/patterns/route.md goes through it step by step. The trip is invented.
+
+On top are the five stages of the trip, left to right; inside a stage the steps go top to bottom, and the blue arrow "next" leads from a step
+to the following one. Below are the deadlines, the tasks and the payments that the steps point to.
+
+How to read it:
+
+- **the title of a step** starts with the day and the hour; the card says what it is (a move, a stay, a checkpoint) and its state;
+- **the yellow mark "To confirm"** is a step that waits for somebody's answer: here, the hours of the course;
+- **the orange dashed arrow** is a deadline that holds the step;
+- **the purple and the green arrows** are what to do beforehand and what to pay; they are switched on in the legend.
+
+The "Cards" switch in the side panel changes the view: names, short, detailed.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route map</title>
+<link rel="stylesheet" href="lib/kit.css">
+<script src="lib/data.js"></script>
+<script src="lib/kit.js"></script>
+</head>
+<body><p class="lx-missing">The lens "Route map". There is no data yet: build it with the command <code>shtukbase-lenses build</code> in the root of the base.</p></body>
+</html>

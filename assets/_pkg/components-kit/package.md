@@ -1,13 +1,15 @@
 ---
 type: Package
+format: 1
 id: components-kit
-version: 0.1.0
+version: 0.1.2
 icon: icon.svg
 title: "The kit components"
 description: "The components package of the Shtukbase kit: the classes and blocks every page and lens uses (page base, header, chips, links, card, markdown, board, gallery, page column) and page.js for the light or dark theme. Uses only CSS variables; the values come from the space's style package."
 requires: {}
 contributes:
   - {components: components.css, script: page.js}
+follows: [std-package@^1]
 ---
 
 # The kit components

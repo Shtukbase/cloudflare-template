@@ -1,0 +1,159 @@
+{
+  "version": "0.2.0",
+  "systems": [
+    {
+      "id": "blueprint-leads-inbox",
+      "sticker": "inbox",
+      "words": {
+        "en": {
+          "title": "Leads inbox",
+          "line": "Leads from the site, email and Telegram in one queue. An agent drafts the answer, you approve it."
+        },
+        "ru": {
+          "title": "Входящие заявки",
+          "line": "Заявки с сайта, из почты и Telegram в одной очереди. Агент пишет ответ, вы одобряете."
+        },
+        "es": {
+          "title": "Bandeja de solicitudes",
+          "line": "Las solicitudes de la web, el correo y Telegram en una sola cola. El agente redacta la respuesta y tú la apruebas."
+        },
+        "zh": {
+          "title": "线索收件箱",
+          "line": "网站、邮件和 Telegram 的线索汇成一个队列。智能体起草回复，你来批准。"
+        }
+      }
+    },
+    {
+      "id": "blueprint-content-factory",
+      "sticker": "megaphone",
+      "words": {
+        "en": {
+          "title": "Content and social",
+          "line": "An idea, a draft, a style check and publishing. Two agents and you."
+        },
+        "ru": {
+          "title": "Контент и соцсети",
+          "line": "Идея, черновик, проверка стиля и публикация. Два агента и вы."
+        },
+        "es": {
+          "title": "Contenido y redes",
+          "line": "Idea, borrador, revisión de estilo y publicación. Dos agentes y tú."
+        },
+        "zh": {
+          "title": "内容与社交媒体",
+          "line": "构思、草稿、风格检查、发布。两个智能体加上你。"
+        }
+      }
+    },
+    {
+      "id": "blueprint-reviews-reputation",
+      "sticker": "review",
+      "words": {
+        "en": {
+          "title": "Reviews and maps",
+          "line": "A queue of answers to reviews. The manager sees complaints first."
+        },
+        "ru": {
+          "title": "Отзывы и карты",
+          "line": "Очередь ответов на отзывы. Жалобы сначала видит управляющий."
+        },
+        "es": {
+          "title": "Reseñas y mapas",
+          "line": "Una cola de respuestas a reseñas. Las quejas las ve primero el responsable."
+        },
+        "zh": {
+          "title": "评价与地图",
+          "line": "评价回复队列。投诉先由经理查看。"
+        }
+      }
+    },
+    {
+      "id": "blueprint-lead-gen",
+      "sticker": "target",
+      "words": {
+        "en": {
+          "title": "Lead generator",
+          "line": "Every day an agent finds companies that fit and drafts the first letter."
+        },
+        "ru": {
+          "title": "Генератор лидов",
+          "line": "Агент каждый день находит подходящие компании и готовит первое письмо."
+        },
+        "es": {
+          "title": "Buscador de clientes",
+          "line": "Cada día un agente encuentra empresas adecuadas y redacta la primera carta."
+        },
+        "zh": {
+          "title": "客户开发",
+          "line": "智能体每天寻找合适的公司，并起草第一封信。"
+        }
+      }
+    },
+    {
+      "id": "blueprint-company-os",
+      "sticker": "security",
+      "words": {
+        "en": {
+          "title": "Company OS",
+          "line": "Who may do what, what AI costs, and a record of every call."
+        },
+        "ru": {
+          "title": "Company OS",
+          "line": "Кому что можно, сколько стоит ИИ, и запись каждого обращения."
+        },
+        "es": {
+          "title": "Company OS",
+          "line": "Quién puede hacer qué, cuánto cuesta la IA y un registro de cada llamada."
+        },
+        "zh": {
+          "title": "Company OS",
+          "line": "谁能做什么、AI 花费多少，每次调用都有记录。"
+        }
+      }
+    },
+    {
+      "id": "blueprint-leads",
+      "sticker": "funnel",
+      "words": {
+        "en": {
+          "title": "Leads and sales",
+          "line": "Every lead and the date of its next step on one board."
+        },
+        "ru": {
+          "title": "Лиды и продажи",
+          "line": "Каждая заявка и дата следующего шага на одной доске."
+        },
+        "es": {
+          "title": "Clientes y ventas",
+          "line": "Cada solicitud y la fecha del próximo paso en un solo tablero."
+        },
+        "zh": {
+          "title": "线索与销售",
+          "line": "每条线索和下一步日期都在一块看板上。"
+        }
+      }
+    },
+    {
+      "id": "blueprint-events",
+      "sticker": "calendar",
+      "words": {
+        "en": {
+          "title": "Local events",
+          "line": "Every day an agent collects what is on nearby and writes a weekly digest."
+        },
+        "ru": {
+          "title": "Афиша города",
+          "line": "Агент каждый день собирает события рядом и раз в неделю пишет дайджест."
+        },
+        "es": {
+          "title": "Eventos locales",
+          "line": "Cada día un agente reúne los eventos cercanos y escribe un resumen semanal."
+        },
+        "zh": {
+          "title": "本地活动",
+          "line": "智能体每天收集附近的活动，每周写一份摘要。"
+        }
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // are `space.tools` and calls go through shtuk.call; opened as a file they run over a picked folder.
 (function () {
   'use strict';
-  var LLM = window.shtukLLM, md = window.chatMarkdown, fs = window.chatFs;
+  var LLM = window.shtukLLM, md = window.chatMarkdown, fs = window.chatFs, values = window.ShtukValues;
   var hosted = !!window.CHAT_HOSTED;
   var MAX_STEPS = 8, MAX_RESULT = 20000;
   var $ = function (s) { return document.querySelector(s); };
@@ -47,7 +47,7 @@
   }
   function actionOf(tool) { return tool.action || tool.name.replace('_', '.'); }
 
-  function systemPrompt() {
+  function systemPrompt(locale) {
     var info = space.info ? JSON.stringify(space.info) : '(no space connected: tools are unavailable)';
     return [
       'You are the assistant inside Shtukbase, a workspace where everything is Markdown files in a folder (a space).',
@@ -58,7 +58,10 @@
       'Use the tools to look before you answer: `tree` to find pages, `records_list` to read a collection and its records, `records_read` for one record,',
       '`records_write` to create or change a record (meta is merged, body replaces when given). Paths start with / and end with .md.',
       'Before writing, read the collection so values match its properties (select options by name). Say briefly what you changed.',
-      'Answer in the language the user writes in (Russian if the user writes in Russian). Be concise; use short Markdown.',
+      'Answer in ' + new Intl.DisplayNames(['en'], { type: 'language' }).of(locale) + '. Be concise and use short Markdown.',
+      'In Russian answers use Russian words and field labels, including for names where a Russian spelling exists.',
+      'Use ISO currency and subdivision codes, or [region:CC] for a country code. Write power with W/kW/MW/GW and timestamp instants as ISO[Source/Time_Zone].',
+      'When a structured value includes display, use it in the answer. Keep the source label for facts and explain unavailable or missing data in plain language.',
       'Space info: ' + info
     ].join('\n');
   }
@@ -103,6 +106,12 @@
     if (m.role === 'error') return el('div', 'chat-msg chat-error', m.content);
     return null;
   }
+  function answerLocale(text) {
+    return getItem('shtuk-chat-locale') || values.answerLocale(text, document.documentElement.lang);
+  }
+  function displayReply(text, locale, fieldLabels) {
+    return values.formatAnswer(text, { locale, fieldLabels }).text ?? values.answerRejection(locale);
+  }
   function render() {
     list.textContent = '';
     if (!msgs.length) {
@@ -110,7 +119,14 @@
       empty.appendChild(el('p', null, 'Спросите о пространстве: что в нём, какие заявки новые, или попросите добавить запись.'));
       list.appendChild(empty);
     }
-    msgs.forEach(function (m) { var n = msgNode(m); if (n) list.appendChild(n); });
+    var locale = answerLocale('');
+    msgs.forEach(function (m) {
+      if (m.role === 'user') locale = answerLocale(m.content);
+      var shown = m.role === 'assistant' && m.content && !m.formatted
+        ? { ...m, content: displayReply(m.content, locale) } : m;
+      var n = msgNode(shown);
+      if (n) list.appendChild(n);
+    });
     follow();
   }
   function note(text) { msgs.push({ role: 'error', content: text }); }
@@ -133,15 +149,14 @@
   async function run() {
     ctrl = new AbortController();
     busy(true);
+    var locale = answerLocale(msgs[msgs.length - 1].content);
+    var fieldLabels = Object.create(null);
     try {
       for (var step = 0; step < MAX_STEPS; step++) {
-        var live = { role: 'assistant', content: '' };
-        var node = el('div', 'chat-msg chat-assistant'), text = el('div', 'chat-text chat-live');
-        node.appendChild(text); list.appendChild(node); follow();
-        var pending = false;
-        var reply = await LLM.chat(settings, [{ role: 'system', content: systemPrompt() }].concat(wire()), space.call ? space.tools : [], function (d) {
-          if (d.text) { live.content += d.text; if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; text.innerHTML = md(live.content); follow(); }); } }
-        }, ctrl.signal);
+        var reply = await LLM.chat(settings, [{ role: 'system', content: systemPrompt(locale) }].concat(wire()),
+          space.call ? space.tools : [], null, ctrl.signal);
+        if (reply.content) reply.content = displayReply(reply.content, locale, fieldLabels);
+        reply.formatted = true;
         msgs.push(reply); save(); render();
         if (!reply.tool_calls) break;
         for (var i = 0; i < reply.tool_calls.length; i++) {
@@ -151,7 +166,14 @@
             if (!tool) throw new Error('Unknown tool: ' + tc.function.name);
             var args = tc.function.arguments ? JSON.parse(tc.function.arguments) : {};
             var result = await space.call(actionOf(tool), args);
-            out = { role: 'tool', tool_call_id: tc.id, content: (JSON.stringify(result) || 'null').slice(0, MAX_RESULT) };
+            var properties = result?.collection?.properties || result?.meta?.properties || {};
+            if (new Intl.Locale(locale).language === 'ru') {
+              Object.entries(properties).forEach(function (entry) {
+                fieldLabels[entry[0]] = typeof entry[1]?.label === 'string' ? entry[1].label : '';
+              });
+            }
+            var displayResult = values.forAnswer(result, locale);
+            out = { role: 'tool', tool_call_id: tc.id, content: (JSON.stringify(displayResult) || 'null').slice(0, MAX_RESULT) };
           } catch (e) {
             out = { role: 'tool', tool_call_id: tc.id, content: 'Error: ' + (e && e.message || e), error: true };
           }
@@ -192,6 +214,7 @@
     form.hidden = !on;
     if (on) {
       field('baseUrl').value = settings.baseUrl; field('model').value = settings.model; field('apiKey').value = settings.apiKey;
+      field('locale').value = getItem('shtuk-chat-locale') || '';
       $('[data-memnote]').hidden = persistent;
       if (!window.shtuk || !window.shtuk.framed) (settings.apiKey ? field('model') : field('apiKey')).focus();
     }
@@ -200,6 +223,7 @@
   $('[data-cancel]').addEventListener('click', function () { showSettings(false); });
   function field(name) { return form.querySelector('[name="' + name + '"]'); }
   function saveForm() {
+    setItem('shtuk-chat-locale', field('locale').value);
     saveSettings({ baseUrl: field('baseUrl').value.trim() || LLM.defaults.baseUrl, model: field('model').value.trim() || LLM.defaults.model, apiKey: field('apiKey').value.trim() });
     showSettings(false);
     input.focus();
@@ -221,6 +245,7 @@
       $('[data-where]').textContent = 'без инструментов';
     }
     await preload('shtuk-llm');
+    await preload('shtuk-chat-locale');
     await preload(space.key);
     settings = readSettings();
     load();

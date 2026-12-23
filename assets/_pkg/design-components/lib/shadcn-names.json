@@ -1,0 +1,8 @@
+{
+  "source": "the 29 components of the registry of the package shadcn (style new-york-v4); extend the list when that registry grows",
+  "names": [
+    "accordion", "alert", "alert-dialog", "avatar", "badge", "breadcrumb", "button", "card", "checkbox", "dialog",
+    "dropdown-menu", "empty", "field", "input", "kbd", "label", "popover", "progress", "radio-group", "select",
+    "separator", "sheet", "skeleton", "spinner", "switch", "table", "tabs", "textarea", "tooltip"
+  ]
+}

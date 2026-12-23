@@ -38,6 +38,14 @@ a.lx-crumb:hover { background: var(--wash); color: var(--ink); }
 .lx-btn:active { background: var(--wash2); }
 .lx-btn.icon { padding: 0; width: 28px; }
 .lx-btn.on { background: var(--accent-soft); color: var(--lx-accent); }
+.lx-btn.primary { background: var(--ink); color: var(--bg); }
+.lx-btn.primary:hover { background: var(--ink); color: var(--bg); opacity: .88; }
+.lx-btn.primary:active { opacity: .8; }
+.lx-btn.outline { box-shadow: inset 0 0 0 1px var(--line2); color: var(--ink); }
+.lx-btn.outline:hover { background: var(--wash); }
+.lx-btn.lg { height: 44px; min-width: 44px; gap: 8px; padding: 0 18px; border-radius: 12px; font-size: 15.5px; font-weight: 600; }
+.lx-btn.lg svg { width: 18px; height: 18px; }
+.lx-btn:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: 2px; }
 .lx-ico { display: inline-flex; }
 .lx-ico svg { display: block; }
 .lx-app.side-open .lx-top .lx-btn[title="Details"] { background: var(--wash); color: var(--ink); }

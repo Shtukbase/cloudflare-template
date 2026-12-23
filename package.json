@@ -1,5 +1,6 @@
 {
   "name": "shtukbase-space",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -15,7 +16,7 @@
   "cloudflare": {
     "bindings": {
       "SPACE_TOKEN": {
-        "description": "Generate a random token with `openssl rand -hex 32`."
+        "description": "The key of the owner: 24 characters or more, made by a password manager, by the Hub, or with `openssl rand -hex 32`. Keep it: you sign in with it."
       }
     }
   }

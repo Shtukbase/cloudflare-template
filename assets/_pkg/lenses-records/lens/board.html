@@ -1,3 +1,14 @@
+<!--
+---
+type: App
+title: "Доска"
+icon: "🗂️"
+description: "Записи коллекции карточками по значению поля; новая запись добавляется в столбец."
+design: style-desktop
+components: [components-kit]
+calls: [records.list, records.read, records.write, space.info, tree]
+---
+-->
 <!doctype html>
 <html lang="ru" data-skin="desktop">
 <head>
@@ -7,7 +18,8 @@
   <link rel="stylesheet" href="/_kit/components.css">
   <link rel="stylesheet" href="/_kit/style.css">
   <link rel="stylesheet" href="lens.css">
-  <script src="/_pkg/layout-basic/lens.js"></script>
+  <script src="../../layout-basic/lens.js"></script>
+  <script src="../../reference-values/values.js"></script>
   <script src="views.js"></script>
 </head>
 <body class="board-page">
@@ -16,8 +28,10 @@
   <script>
     const board = document.querySelector("main");
     const error = document.querySelector(".lens-error");
-    const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeZone: "UTC" });
-    const hues = new Set("default gray brown orange yellow green blue purple pink red teal".split(" "));
+    const { words, fieldsOf, hueOf, optionOf, textOf } = collectionViews;
+    document.title = words.board;
+    error.textContent = words.listFailed;
+    board.setAttribute("aria-label", words.records);
     let revision = 0;
     let ready = false;
     const view = collectionViews.mount(document.body, { lensId: "board", onSearch: filterCards });
@@ -25,37 +39,18 @@
       for (const card of board.querySelectorAll(".lx-card")) card.hidden = !!query && !card.dataset.text.includes(query);
     }
 
-    const read = (path) => shtuk.call("records.read", { path: path.endsWith(".md") ? path : path + ".md" });
     const isChoice = ({ kind }) => kind === "select" || kind === "phase";
     const isFilled = (value) => value != null && value !== "" && (!Array.isArray(value) || value.length > 0);
-    async function optionsFor(property) {
-      if (property.options || property.kind !== "phase" || !property.contour) return property.options ?? [];
-      const contour = await read(property.contour).catch(() => null);
-      return Promise.all((contour?.meta.phases ?? []).map(async (path) => {
-        const name = path.split("/").at(-1).replace(/\.md$/, "");
-        const phase = await read(path).catch(() => null);
-        return { name, label: phase?.meta.title, color: phase?.meta.color };
-      }));
-    }
 
     function chip(text, color) {
       const span = document.createElement("span");
-      span.className = "lx-chip dot hue-" + (hues.has(color) ? color : "default");
+      span.className = "lx-chip dot hue-" + hueOf(color);
       span.textContent = text;
       return span;
     }
 
-    function valueNode(value, property, options) {
-      if (isChoice(property)) {
-        const option = options.find(({ name }) => name === value);
-        return chip(option?.label ?? value, option?.color);
-      }
-      if (property.kind === "date") {
-        const date = new Date(value);
-        if (Number.isFinite(date.getTime())) return dateFormat.format(date);
-      }
-      return String(value);
-    }
+    const valueNode = (value, property) =>
+      (isChoice(property) ? chip(textOf(value, property), optionOf(value, property)?.color) : textOf(value, property));
 
     function card(item, fields) {
       const button = document.createElement("button");
@@ -71,11 +66,11 @@
       const details = document.createElement("span");
       details.className = "card-values";
       const filled = fields.filter(([key]) => isFilled(item.meta[key])).slice(0, 3);
-      for (const [key, property, options] of filled) {
+      for (const [key, property] of filled) {
         const label = document.createElement("span");
         label.textContent = property.label ?? key;
         const value = document.createElement("span");
-        value.append(valueNode(item.meta[key], property, options));
+        value.append(valueNode(item.meta[key], property));
         details.append(label, value);
       }
       if (filled.length) button.append(details);
@@ -86,12 +81,10 @@
       const current = ++revision;
       try {
         const { collection, items } = await shtuk.call("records.list", { collection: shtuk.path });
-        const fields = await Promise.all(Object.entries(collection.properties ?? {}).map(
-          async ([key, property]) => [key, property, await optionsFor(property)],
-        ));
+        const fields = await fieldsOf(collection.properties);
         if (current !== revision) return;
         view.update(null, collection, items.length);
-        const [group, , options = []] = fields.find(([, property]) => isChoice(property)) ?? [];
+        const [group, { options = [] } = {}] = fields.find(([, property]) => isChoice(property)) ?? [];
         const details = fields.filter(([key]) => key !== group && key !== "title");
         const columns = new Map(options.map(({ name, label, color }) => [name, {
           value: name, label: label ?? name, color, items: [],
@@ -106,7 +99,7 @@
           if (!columns.has(value)) columns.set(value, { value, label: String(value), items: [] });
           columns.get(value).items.push(item);
         }
-        if (unset.length) columns.set(null, { label: "Без значения", items: unset });
+        if (unset.length) columns.set(null, { label: words.unset, items: unset });
 
         const next = document.createDocumentFragment();
         const focusedPath = document.activeElement.dataset.path;
@@ -126,14 +119,16 @@
             if (item.path === focusedPath) focusedCard = button;
             column.append(button);
           }
-          const add = collectionViews.newButton("Новая");
+          const add = collectionViews.newButton(words.add);
           add.onclick = () => collectionViews.createRecord(shtuk.path, group && value != null ? { [group]: value } : {})
             .catch(() => { error.hidden = false; });
           column.append(add);
           next.append(column);
         }
         const left = board.scrollLeft;
+        const before = new Map([...board.querySelectorAll(".lx-card")].map((c) => [c.dataset.path, c.getBoundingClientRect()]));
         board.replaceChildren(next);
+        glide(before);
         board.setAttribute("aria-label", collection.title);
         board.scrollLeft = left;
         filterCards(view.query);
@@ -149,7 +144,38 @@
       }
     }
 
-    shtuk.on("changed", draw);
+    // A card that changed place glides there from where it stood, and one that moved to another column or just appeared
+    // lights up for a moment: when an agent works in the space, the eye follows what it did.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    function glide(before) {
+      if (calm.matches || !before.size) return;
+      for (const card of board.querySelectorAll(".lx-card")) {
+        const was = before.get(card.dataset.path);
+        const now = card.getBoundingClientRect();
+        if (!was) {
+          card.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+          card.classList.add("lit");
+        } else if (was.left !== now.left || was.top !== now.top) {
+          card.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+          if (Math.abs(was.left - now.left) > 4) card.classList.add("lit");
+        }
+      }
+      setTimeout(() => board.querySelectorAll(".lx-card.lit").forEach((c) => c.classList.remove("lit")), 1400);
+    }
+
+    // A change that asks to be followed (the Hub's demo plays agents at work) scrolls the board to the card it touched,
+    // or back to the start; a person's own changes never move the board.
+    function follow(path) {
+      if (path === true) return board.scrollTo({ left: 0, behavior: calm.matches ? "auto" : "smooth" });
+      // Scroll just enough to show the card's whole column, as "nearest" would, without moving the page around.
+      const column = board.querySelector(`.lx-card[data-path="${CSS.escape(path)}"]`)?.closest(".lx-col");
+      if (!column) return;
+      const c = column.getBoundingClientRect(), b = board.getBoundingClientRect();
+      const shift = c.left < b.left ? c.left - b.left - 12 : c.right > b.right ? c.right - b.right + 12 : 0;
+      if (shift) board.scrollTo({ left: board.scrollLeft + shift, behavior: calm.matches ? "auto" : "smooth" });
+    }
+
+    shtuk.on("changed", (msg) => draw().then(() => { if (msg?.follow) follow(msg.follow); }));
     draw();
   </script>
 </body>

@@ -14,8 +14,14 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-top { gap: 4px; height: 44px; border-bottom: 0; padding: 0 8px 0 12px; background: var(--bg2); }
 .st-top .lx-btn.icon { width: 28px; height: 28px; border-radius: 6px; color: var(--lx-muted); }
 .st-top .lx-btn.icon:hover { background: var(--wash); color: var(--ink); }
-.st-spaces { display: none; text-decoration: none; }
-[data-saas] .st-spaces { display: inline-flex; }
+.st-host-nav { display: none; }
+[data-saas] .st-host-nav { display: contents; }
+.st-spaces { text-decoration: none; }
+@media (max-width: 640px) {
+  [data-saas] .st-top { height: auto; flex-wrap: wrap; padding: 4px 8px; }
+  [data-saas] .st-host-nav { display: flex; flex: 0 0 100%; gap: 4px; }
+  [data-saas] .st-host-nav .lx-btn { padding-inline: 8px; }
+}
 .st-space { font-weight: 500; font-size: 14px; }
 .st-body { display: flex; min-height: 0; border-top: 0; background: var(--bg2); padding: 0 8px 8px 0; box-sizing: border-box; }
 
@@ -59,12 +65,14 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-fold[aria-expanded="true"] .car { transform: rotate(90deg); }
 
 /* Main: the tab strip over the stage. */
-.st-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg2); }
+/* --st-half is the left half of a split: the share the divider set, each half at least 240px. */
+.st-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg2);
+  container: st-main / inline-size; --st-half: clamp(240px, var(--st-split, 50%), 100% - 240px); }
 .st-strip { display: flex; height: var(--st-strip-h); flex: none; background: var(--bg2); }
 .st-tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0; padding: 0 6px; overflow-x: auto; scrollbar-width: none; }
 .st-splithead { display: none; }
-.st-main.split .st-tabs { flex: 0 0 50%; box-sizing: border-box; }
-.st-main.split .st-splithead { display: flex; align-items: center; flex: 0 0 50%; box-sizing: border-box; padding: 0 6px; border-left: 1px solid var(--line); }
+.st-main.split .st-tabs { flex: 0 0 var(--st-half); box-sizing: border-box; }
+.st-main.split .st-splithead { display: flex; align-items: center; flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 0 6px; border-left: 1px solid var(--line); }
 /* Tabs as the desktop strip: 144px, 30px tall, 8px corners; the open one a white sheet with a hairline edge. */
 .st-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 30px; width: 144px; max-width: 200px; min-width: 64px; flex: 0 1 auto;
   padding: 0 4px 0 10px; box-sizing: border-box; border-radius: 8px; font-size: 14px; color: var(--lx-muted); cursor: pointer; user-select: none; white-space: nowrap; }
@@ -81,7 +89,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-tab .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
 .st-tab .x { flex: none; width: 20px; height: 20px; border: 0; border-radius: 4px; padding: 0; background: none; font: inherit; font-size: 14px; line-height: 1;
   color: var(--faint); cursor: pointer; visibility: hidden; }
-.st-tab:hover .x, .st-tab.on .x { visibility: visible; }
+.st-tab:hover .x, .st-tab.on .x, .st-tab:focus-within .x { visibility: visible; }
+.st-tab:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: -2px; }
 .st-tab .x:hover { background: var(--wash2); color: var(--ink); }
 .st-app.no-tabs .st-tabs .st-tab .x { display: none; }
 .st-app.no-tabs .st-tabs .st-tab { max-width: none; }
@@ -95,8 +104,22 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; box-sizing: border-box;
   visibility: hidden; opacity: 0; pointer-events: none; background: var(--bg); }
 .st-frame.on { visibility: visible; opacity: 1; pointer-events: auto; }
-.st-main.split .st-frame.L { width: 50%; }
-.st-main.split .st-frame.R { left: 50%; width: 50%; border-left: 1px solid var(--line); }
+.st-main.split .st-frame.L { width: var(--st-half); }
+.st-main.split .st-frame.R { left: var(--st-half); width: calc(100% - var(--st-half)); border-left: 1px solid var(--line); }
+/* The divider of the split: the right half's hairline at rest, a 3px grip on hover. Its reach is
+   mostly on the right half, so the left half's scrollbar stays free. */
+.st-splitter { display: none; position: absolute; top: 0; bottom: 0; left: var(--st-half); width: 8px; transform: translateX(-2px);
+  z-index: 2; cursor: col-resize; outline: none; touch-action: none; }
+.st-main.split .st-splitter { display: block; }
+.st-splitter::after { content: ''; position: absolute; top: 0; bottom: 0; left: 1px; width: 3px; border-radius: 2px; }
+.st-splitter:hover::after, .st-splitter:focus-visible::after, .st-app.splitting .st-splitter::after { background: var(--lx-accent); }
+/* No room for two halves of 240px: the focused one fills the main area, the strip keeps both tabs. */
+@container st-main (width < 480px) {
+  .st-main.split .st-tabs { flex-basis: 50%; }
+  .st-main.split .st-frame.L, .st-main.split .st-frame.R { left: 0; width: 100%; border-left: 0; }
+  .st-main.split:not(.focus-r) .st-frame.R, .st-main.split.focus-r .st-frame.L { visibility: hidden; pointer-events: none; }
+  .st-main.split .st-splitter { display: none; }
+}
 .st-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--lx-muted); font-size: 14px; }
 .st-empty:empty { display: none; }
 
@@ -109,7 +132,13 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg2); 
 .st-handle::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
 .st-handle::after { content: ''; position: absolute; top: var(--st-strip-h); bottom: 0; left: 2.5px; width: 3px; border-radius: 2px; background: none; }
 .st-handle:hover::after, .st-handle:focus-visible::after, .st-app.resizing .st-handle::after { background: var(--lx-accent); }
-.st-app.resizing, .st-app.resizing * { cursor: col-resize !important; user-select: none; }
-.st-app.resizing .st-frame { pointer-events: none !important; }
+.st-app.resizing, .st-app.resizing *, .st-app.splitting, .st-app.splitting * { cursor: col-resize !important; user-select: none; }
+.st-app.resizing .st-frame, .st-app.splitting .st-frame { pointer-events: none !important; }
 .st-app.no-panel .st-panel, .st-app.no-panel .st-handle { display: none; }
 #panel-btn[hidden] { display: none; }
+
+/* A phone: the page has the whole width; the sidebar lies over it while its button is pressed. */
+@media (max-width: 640px) {
+  .st-body { position: relative; padding-inline-start: 8px; }
+  .st-side { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: 4; box-shadow: var(--shadow); }
+}

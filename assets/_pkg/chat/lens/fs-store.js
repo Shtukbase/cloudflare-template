@@ -12,9 +12,9 @@
     { name: 'tree', description: 'List Markdown pages with their paths, types, titles, and icons.', inputSchema: { type: 'object', properties: {} } },
     { name: 'records_list', description: 'Read a collection schema and list its records with their metadata.',
       inputSchema: { type: 'object', properties: { collection: { type: 'string', description: 'Path to the Markdown collection page, starting with /.' } }, required: ['collection'] } },
-    { name: 'records_read', description: 'Read a record’s metadata and Markdown body.', inputSchema: { type: 'object', properties: { path: path }, required: ['path'] } },
-    { name: 'records_write', description: 'Create or update a record, merging metadata and replacing the body when provided.',
-      inputSchema: { type: 'object', properties: { path: path, meta: { type: 'object' }, body: { type: 'string' } }, required: ['path'] } }
+    { name: 'records_read', description: 'Read a Markdown page or record, including metadata, body, and the revision for a guarded write.', inputSchema: { type: 'object', properties: { path: path }, required: ['path'] } },
+    { name: 'records_write', description: 'Create or update a Markdown page or record. Pass the revision from records_read when editing and send only changed metadata keys. On conflict, review the current text before retrying with the new revision. Omit revision for legacy unconditional writes.',
+      inputSchema: { type: 'object', properties: { path: path, meta: { type: 'object' }, body: { type: 'string' }, revision: { type: 'string', description: 'Revision returned by records_read or a conflict.' } }, required: ['path'] } }
   ];
 
   function scalar(v) {

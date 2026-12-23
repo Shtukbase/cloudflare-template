@@ -1,0 +1,11 @@
+/* The line that says how the saving goes, and the text field `plain`. Colours are those of the style of the space. */
+.ed-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 28px; font: 13px/1.4 var(--font-sans, var(--font)); color: var(--muted-foreground); }
+.ed-bar .ed-state { white-space: nowrap; }
+.ed-bar .ed-ask { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); box-shadow: var(--shadow-sm); }
+.ed-bar .ed-ask[hidden] { display: none; }
+.ed-bar .ed-ask p { flex: 1 1 260px; margin: 0; overflow-wrap: anywhere; }
+.ed-bar .ed-ask details { flex: 1 1 100%; }
+.ed-bar .ed-ask summary { cursor: pointer; color: var(--muted-foreground); }
+.ed-bar .ed-ask pre { max-height: 240px; margin: 8px 0 0; padding: 10px 12px; overflow: auto; border-radius: var(--radius); background: var(--muted); font: 12.5px/1.5 var(--font-mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ed-plain { display: block; box-sizing: border-box; width: 100%; min-height: 320px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); font: 14px/1.6 var(--font-mono, monospace); resize: vertical; tab-size: 4; }
+.ed-plain:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }

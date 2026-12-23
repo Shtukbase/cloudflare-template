@@ -1,0 +1,11 @@
+{
+  "name": "shtukbase-html-lenses",
+  "version": "0.5.0",
+  "description": "HTML lenses over a Shtukbase knowledge base: authored HTML views of records and their links",
+  "type": "module",
+  "bin": { "shtukbase-lenses": "bin/shtukbase-lenses.js", "shtukbase-icons": "bin/shtukbase-icons.js" },
+  "files": ["bin", "src", "kit", "vendor", "server", "templates", "patterns", "README.md"],
+  "scripts": { "check": "node bin/shtukbase-lenses.js build -q --root examples/base && node bin/shtukbase-lenses.js check --root examples/base && node bin/shtukbase-icons.js check examples/base/assets/icons/flat && bun ../../shtukbase-icons/actions/sticker.ts examples/base/assets/icons/flat --out examples/base/assets/icons --check && node bin/shtukbase-lenses.js build -q --root examples/route && node bin/shtukbase-lenses.js check --root examples/route" },
+  "engines": { "node": ">=20", "bun": ">=1.1" },
+  "license": "MIT"
+}

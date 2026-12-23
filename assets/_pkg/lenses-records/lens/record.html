@@ -1,3 +1,14 @@
+<!--
+---
+type: App
+title: "Запись"
+icon: "📄"
+description: "Одна запись: поля и текст, которые меняются на месте; ответ, который ждёт одобрения, стоит отдельной карточкой."
+design: style-desktop
+components: [components-kit]
+calls: [records.list, records.read, records.write, tree]
+---
+-->
 <!doctype html>
 <html lang="ru" data-skin="desktop">
 <head>
@@ -15,7 +26,8 @@
     .record-editor textarea { resize: vertical; }
     .record-editor .lx-tools { width: 100%; flex-wrap: wrap; margin: 4px 0 0; }
   </style>
-  <script src="/_pkg/layout-basic/lens.js"></script>
+  <script src="../../layout-basic/lens.js"></script>
+  <script src="../../reference-values/values.js"></script>
   <script src="views.js"></script>
   <script src="markdown.js"></script>
 </head>
@@ -46,8 +58,13 @@
   <script>
     const page = document.querySelector("main");
     const error = document.querySelector(".lens-error");
-    const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeZone: "UTC" });
-    const hues = new Set("default gray brown orange yellow green blue purple pink red teal".split(" "));
+    const { words, fieldsOf, hueOf, optionOf, textOf } = collectionViews;
+    document.title = words.record;
+    error.textContent = words.recordFailed;
+    const parts = document.querySelector("#record-editor").content;
+    const say = (part, text) => { parts.querySelector(part).textContent = text; };
+    say("[data-submit]", words.save); say("[data-cancel]", words.cancel); say("[role=status]", words.changed);
+    say("[data-reload]", words.reload); say("[data-keep]", words.keep);
     let drawId = 0;
     let draftInput = null;
     let ready = false;
@@ -59,36 +76,29 @@
       shtuk.open(link.dataset.open);
     });
 
-    async function collectionProperties(folder) {
+    /** The collection a record stands in: its fields, and what in a record a person approves (`approval:` of the collection). */
+    async function collectionOf(folder) {
       const tree = await shtuk.call("tree");
       const collections = tree.filter(({ type }) => type === "Collection");
       const sibling = collections.find(({ path }) => path === folder + ".md");
       const matches = async ({ path }) => {
         const record = await shtuk.call("records.read", { path }).catch(() => null);
-        return record?.meta.items?.path?.replace(/\/+$/, "") === folder.replace(/\/+$/, "");
+        return record?.meta.items?.path?.replace(/\/+$/, "") === folder.replace(/\/+$/, "") ? record : null;
       };
-      let collection = sibling && await matches(sibling) ? sibling : undefined;
-      if (!collection) {
-        const others = collections.filter((entry) => entry !== sibling);
-        const matched = await Promise.all(others.map(matches));
-        collection = others[matched.indexOf(true)];
-      }
-      if (!collection) return {};
-      const result = await shtuk.call("records.list", { collection: collection.path });
-      return result.collection.properties ?? {};
+      let found = sibling ? await matches(sibling) : null;
+      if (!found) found = (await Promise.all(collections.filter((entry) => entry !== sibling).map(matches))).find(Boolean);
+      if (!found) return { properties: {} };
+      const { collection } = await shtuk.call("records.list", { collection: found.path });
+      return { properties: Object.fromEntries(await fieldsOf(collection.properties)), approval: found.meta.approval };
     }
 
-    function display(value, property) {
-      if (value == null || value === "") return "";
-      if (property?.kind === "date") {
-        const date = new Date(value);
-        if (Number.isFinite(date.getTime())) return dateFormat.format(date);
-      }
-      const option = property?.options?.find(({ name }) => name === value);
-      if (option) return option.label ?? value;
-      if (Array.isArray(value)) return value.join(", ");
-      return typeof value === "object" ? JSON.stringify(value) : String(value);
-    }
+    const display = (value, property) => (value == null || value === "" ? "" : textOf(value, property));
+    const chipOf = (value, property) => {
+      const chip = document.createElement("span");
+      chip.className = "lx-chip hue-" + hueOf(optionOf(value, property)?.color);
+      chip.textContent = display(value, property) || words.empty;
+      return chip;
+    };
 
     function editButton(label, record, key, property, text) {
       const button = document.createElement("button");
@@ -99,25 +109,99 @@
       button.onclick = () => editField(button, label, record, key, property);
       return button;
     }
+    /** The pencil beside a name or a text: it says what it changes to a screen reader and under the pointer. */
+    function pencil(label, title, record, key) {
+      const button = editButton(label, record, key, null, "");
+      button.classList.add("record-pencil");
+      button.title = title;
+      button.append(collectionViews.sign("pencil"));
+      return button;
+    }
+
+    /**
+     * What a person approves, as a card of its own: `approval: {text, title, to, waiting, approve, return}` of the
+     * collection. `text` is the field that holds it, or `body`; while the record is as `waiting` says, the card has the
+     * buttons, and each writes its `set` into the record.
+     */
+    function letterCard(record, properties, approval) {
+      const inBody = approval.text === "body";
+      const text = inBody ? record.body.trim() : display(record.meta[approval.text], properties[approval.text]);
+      if (!text) return null;
+      const card = document.createElement("section");
+      card.className = "record-letter";
+      const head = document.createElement("header");
+      const picture = document.createElement("img");
+      picture.alt = "";
+      picture.src = "letter.svg";
+      const names = document.createElement("div");
+      const title = document.createElement("h2");
+      title.textContent = approval.title ?? words.letter;
+      const to = document.createElement("p");
+      to.textContent = approval.to ? display(record.meta[approval.to], properties[approval.to]) : "";
+      names.append(title, ...(to.textContent ? [to] : []));
+      const waiting = Object.entries(approval.waiting ?? {});
+      const state = waiting[0]?.[0];
+      head.append(picture, names, ...(state ? [chipOf(record.meta[state], properties[state])] : []));
+      const body = document.createElement("div");
+      body.className = "lx-md record-letter-text";
+      if (inBody) body.append(...recordMarkdown(text).map(recordNode));
+      else for (const line of text.split(/\n{2,}/)) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        body.append(paragraph);
+      }
+      card.append(head, body);
+      if (typeof record.revision === "string" && waiting.length && waiting.every(([key, value]) => record.meta[key] === value)) {
+        const foot = document.createElement("footer");
+        const button = (label, look, press) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "lx-btn " + look;
+          b.textContent = label;
+          b.onclick = press;
+          foot.append(b);
+          return b;
+        };
+        const put = (set) => async () => {
+          for (const b of foot.children) b.disabled = true;
+          try {
+            await shtuk.call("records.write", { path: record.path, revision: record.revision, meta: set });
+          } catch {
+            const failed = document.createElement("p");
+            failed.setAttribute("role", "alert");
+            failed.textContent = words.saveFailed;
+            foot.append(failed);
+          }
+          if (!foot.querySelector("[role=alert]")) draw();
+        };
+        if (approval.approve?.set) button(approval.approve.label ?? words.approve, "primary", put(approval.approve.set));
+        const edit = button(words.edit, "outline", () => editField(body, approval.title ?? words.text, record, inBody ? null : approval.text, { kind: "text" }));
+        edit.dataset.edit = "";
+        if (approval.return?.set) button(approval.return.label ?? words.giveBack, "outline", put(approval.return.set));
+        card.append(foot);
+      }
+      return card;
+    }
 
     function editField(button, label, record, key, property) {
       if (draftInput) return draftInput.focus();
       const value = key === null ? record.body : record.meta[key];
       const options = property?.options;
       const numeric = typeof value === "number" || (value == null && property?.kind === "number");
+      const long = typeof value === "string" && value.length > 90;
       const json = typeof value === "boolean" || (value !== null && typeof value === "object");
       const form = document.querySelector("#record-editor").content.firstElementChild.cloneNode(true);
       const get = (part) => form.querySelector("[data-" + part + "]");
       const fieldset = form.querySelector("fieldset");
       const input = document.createElement(options?.length && !json ? "select"
-        : key === null || json || String(value).includes("\n") ? "textarea" : "input");
+        : key === null || json || long || String(value).includes("\n") ? "textarea" : "input");
       input.setAttribute("aria-label", label);
       if (input.tagName === "SELECT") {
-        input.add(new Option("Пусто", ""));
+        input.add(new Option(words.empty, ""));
         for (const option of options) input.add(new Option(option.label ?? option.name, option.name));
         if (value != null && !options.some(({ name }) => name === value)) input.add(new Option(value, value));
       } else if (input.tagName === "TEXTAREA") {
-        input.rows = key === null ? 8 : 3;
+        input.rows = key === null || button.matches(".record-letter-text") ? 9 : 3;
       } else if (numeric) {
         input.type = "number";
         input.step = "any";
@@ -132,7 +216,7 @@
       const finish = () => {
         draftInput = null;
         form.replaceWith(button);
-        button.focus();
+        if (button.tabIndex >= 0) button.focus();
         draw();
       };
       async function save(keepMine = false) {
@@ -146,7 +230,7 @@
             : numeric ? (input.value === "" ? null : Number(input.value))
             : input.tagName === "SELECT" ? input.value || null : input.value;
         } catch {
-          failed.textContent = "Проверьте формат JSON.";
+          failed.textContent = words.badJson;
           failed.hidden = false;
           return;
         }
@@ -166,7 +250,7 @@
             get("save").hidden = true;
             get("conflict").hidden = false;
           } else {
-            failed.textContent = "Не удалось сохранить запись. Попробуйте ещё раз.";
+            failed.textContent = words.saveFailed;
             failed.hidden = false;
           }
         } finally {
@@ -190,9 +274,9 @@
       const current = ++drawId;
       try {
         const folder = shtuk.path.slice(0, shtuk.path.lastIndexOf("/")) || "/";
-        const [record, properties] = await Promise.all([
+        const [record, { properties, approval }] = await Promise.all([
           shtuk.call("records.read", { path: shtuk.path }),
-          collectionProperties(folder).catch(() => ({})),
+          collectionOf(folder).catch(() => ({ properties: {} })),
         ]);
         if (current !== drawId || draftInput) return;
 
@@ -200,29 +284,25 @@
         const editable = typeof revision === "string";
         const heading = document.createElement("h1");
         heading.textContent = meta.title ?? path.split("/").at(-1).replace(/\.md$/, "");
-        const titleEdit = editable ? [editButton("Название", record, "title", null, "Изменить название")] : [];
+        if (editable) heading.append(pencil(words.name, words.editTitle, record, "title"));
         const icon = document.createElement("div");
         icon.className = "record-icon";
-        icon.textContent = typeof meta.icon === "string" && meta.icon.length <= 4 ? meta.icon : "";
+        const hasIcon = collectionViews.drawIcon(icon, meta.icon);
+        const letter = approval && approval.text ? letterCard(record, properties, approval) : null;
         const list = document.createElement("dl");
         list.className = "record-fields";
         for (const key of new Set([...Object.keys(meta), ...Object.keys(properties)])) {
-          if (key === "title" || key === "type" || key === "icon") continue;
+          if (key === "title" || key === "type" || key === "icon" || (letter && key === approval.text)) continue;
           const value = Object.hasOwn(meta, key) ? meta[key] : undefined;
-          const property = Object.hasOwn(properties, key) ? properties[key] : undefined;
+          // A page of no collection has no fields: a day in its head is still written as a day.
+          const property = Object.hasOwn(properties, key) ? properties[key] : /^\d{4}-\d{2}-\d{2}$/.test(value) ? { kind: "date" } : undefined;
           const label = document.createElement("dt");
           const field = document.createElement("dd");
-          label.innerHTML = '<span class="kind">' + collectionViews.kindSvg(property?.kind) + "</span><span></span>";
-          label.lastChild.textContent = property?.label ?? key;
-          const option = property?.options?.find(({ name }) => name === value);
-          if (option || property?.kind === "select" || property?.kind === "phase") {
-            const chip = document.createElement("span");
-            chip.className = "lx-chip hue-" + (hues.has(option?.color) ? option.color : "default");
-            chip.textContent = display(value, property) || "Пусто";
-            field.append(chip);
-          } else {
+          collectionViews.label(label, property?.kind, property?.label ?? key);
+          if (property?.kind === "select" || property?.kind === "phase") field.append(chipOf(value, property));
+          else {
             field.textContent = display(value, property);
-            if (!field.textContent) { field.textContent = "Пусто"; field.className = "empty"; }
+            if (!field.textContent) { field.textContent = words.empty; field.className = "empty"; }
           }
           if (editable) {
             const button = editButton(property?.label ?? key, record, key, property, "");
@@ -234,10 +314,17 @@
         }
         const content = document.createElement("div");
         content.className = "lx-md record-body";
-        content.innerHTML = recordMarkdown(body);
-        const bodyEdit = editable ? [editButton("Текст записи", record, null, null, "Изменить текст")] : [];
-        page.replaceChildren(...(icon.textContent ? [icon] : []), heading, ...titleEdit,
-          ...(list.childElementCount ? [list] : []), document.createElement("hr"), content, ...bodyEdit);
+        const shown = !letter || approval.text !== "body";
+        if (shown) content.append(...recordMarkdown(body).map(recordNode));
+        if (shown && editable) content.prepend(pencil(words.text, words.editText, record, null));
+        page.toggleAttribute("data-letter", !!letter);
+        const rows = list.childElementCount ? [list] : [];
+        if (letter) {
+          const main = document.createElement("div");
+          main.className = "record-main";
+          main.append(letter, ...(shown && body.trim() ? [content] : []));
+          page.replaceChildren(...(hasIcon ? [icon] : []), heading, main, ...rows);
+        } else page.replaceChildren(...(hasIcon ? [icon] : []), heading, ...rows, document.createElement("hr"), content);
         error.hidden = true;
       } catch {
         if (current === drawId && !draftInput) error.hidden = false;
